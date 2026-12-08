@@ -1,0 +1,9 @@
+node_modules/
+design/
+references/
+.env*
+preview/*
+!preview/assets/
+!preview/studio/
+!preview/counter/
+preview/studio/*.png
