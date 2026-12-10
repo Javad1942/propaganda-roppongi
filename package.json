@@ -3,11 +3,15 @@
     "embla-carousel-react": "^8.6.0",
     "esbuild": "^0.28.2",
     "glisse": "^1.0.2",
+    "gsap": "^3.15.1",
     "lucide-react": "^1.89.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "scripts": {
     "build": "esbuild counter.jsx --bundle --minify --outfile=preview/counter/bundle.js && esbuild studio.jsx --bundle --minify --outfile=preview/studio/studio.js"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1"
   }
 }

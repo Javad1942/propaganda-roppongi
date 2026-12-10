@@ -1,0 +1,226 @@
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowUp, ArrowUpRight, Copy, Globe2, Menu, X } from 'lucide-react';
+
+export const asset = name => '../assets/' + name;
+export const maps = 'https://www.google.com/maps?cid=4595415016639323247';
+const email = 'propaganda@propaganda6.tokyo';
+const languageKey = 'propaganda.language';
+const readPreference = () => {
+  try { return localStorage.getItem(languageKey); } catch { return null; }
+};
+function readLanguage() {
+  const value = new URL(location.href).searchParams.get('lang');
+  if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+    const saved = readPreference();
+    if (saved) return saved === 'ja';
+  }
+  return (['en', 'ja'].includes(value) ? value : readPreference()) === 'ja';
+}
+export function useVenue(studio = false) {
+  const [ja, setJa] = useState(readLanguage);
+  const [hash, setHash] = useState(location.hash);
+  const t = (en, jp) => ja ? jp : en;
+  const lang = t('en', 'ja');
+  const preview = t('Design preview', 'デザインプレビュー');
+  const notice = t('Sample event. No tickets are sold.', 'サンプルイベントです。チケット販売はありません。');
+  const disclosure = ja ? <><span>サンプルイベントです。</span><span>チケット販売はありません。</span></> : notice;
+  const entry = t('Preview ticket flow', 'チケット画面のプレビュー');
+  const party = hash === '#party' || hash === '#tickets';
+  const sample = party || hash === '#schedule' || studio;
+  function link(route, anchor = '') {
+    return '../' + route + '/?lang=' + lang + anchor;
+  }
+  useLayoutEffect(() => {
+    document.documentElement.lang = lang;
+    const url = new URL(location.href);
+    url.searchParams.set('lang', lang);
+    history.replaceState(history.state, '', url);
+    try { localStorage.setItem(languageKey, lang); } catch {}
+  }, [lang, hash]);
+  useLayoutEffect(() => {
+    document.title = [
+      sample && notice, party && 'Velvet Hours',
+      studio ? t('Event studio', 'イベントスタジオ') : t('Propaganda Shot Bar, Roppongi', '六本木ショットバー・プロパガンダ'),
+      preview
+    ].filter(Boolean).join(' | ');
+  }, [sample, party, lang]);
+  useEffect(() => {
+    const route = () => setHash(location.hash);
+    const restored = e => {
+      route();
+      const saved = readPreference();
+      if (e.persisted && saved) setJa(saved === 'ja');
+    };
+    window.addEventListener('hashchange', route);
+    window.addEventListener('pageshow', restored);
+    return () => {
+      window.removeEventListener('hashchange', route);
+      window.removeEventListener('pageshow', restored);
+    };
+  }, []);
+  useLayoutEffect(() => {
+    // Native fragments may resolve before the React tree exists, especially on a cold deep link.
+    const aliases = studio ? { '#visit':'access' } : { '#access':'visit', '#schedule':'party', '#tickets':'party' };
+    const id = aliases[hash] || hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView({ block:'start' });
+  }, [hash, studio]);
+  return {ja, t, lang, preview, notice, disclosure, entry, party, hash, link, studio, switchLanguage:() => setJa(!ja)};
+}
+
+export function Photo({file, alt, fallback, ...props}) {
+  const [failed, setFailed] = useState(null);
+  if (failed === file) return <span className="photo-missing" role="img" aria-label={fallback}>{fallback}</span>;
+  return <img src={asset(file)} width="900" height="600" alt={alt} onError={() => setFailed(file)} {...props}/>;
+}
+
+export function Modal({title, id, close, children, keyboard, t}) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const node = ref.current;
+    node.showModal();
+    return () => node.close();
+  }, []);
+  return <dialog ref={ref} className={keyboard ? 'instant' : ''} aria-labelledby={id}
+    onCancel={e => { e.preventDefault(); close(); }} onClick={e => { if (e.target === ref.current) close(); }}>
+    <div className="dialog-body">
+      <div className="dialog-head">
+        <h2 id={id}>{title}</h2>
+        <button type="button" autoFocus className="circle" aria-label={t('Close','閉じる')} onClick={close}><X/></button>
+      </div>
+      {children}
+    </div>
+  </dialog>;
+}
+
+function Wordmark({v}) {
+  const [failed, setFailed] = useState(false);
+  return <a className="wordmark" aria-label={v.t('Propaganda home','プロパガンダのホーム')} href={v.studio ? v.link('counter') : '#home'}>
+    {failed ? 'Propaganda' : <img src={asset('propaganda-wordmark.png')} alt="" width="1291" height="542" onError={() => setFailed(true)}/>}
+  </a>;
+}
+
+export function Header({v}) {
+  const {t, studio, link, hash} = v;
+  const [menu, setMenu] = useState(null);
+  const [solid, setSolid] = useState(false);
+  useEffect(() => {
+    const sync = () => setSolid(window.scrollY > 32);
+    sync();
+    window.addEventListener('scroll', sync, {passive:true});
+    return () => window.removeEventListener('scroll', sync);
+  }, []);
+  useEffect(() => { setMenu(null); }, [hash]);
+  const items = studio ? [
+    [link('counter'), t('The bar','バーの紹介')],
+    ['#schedule', t('Sample schedule','日程のサンプル')],
+    [link('counter','#private'), t('Private parties','貸切パーティー')],
+    ['#access', t('Find us','アクセス')]
+  ] : [
+    ['#gallery', t('Inside','店内の様子')],
+    ['#bar', t('Drinks','ドリンク')],
+    ['#private', t('Private parties','貸切パーティー')],
+    ['#visit', t('Find us','アクセス')]
+  ];
+  const links = items.map(([href,label]) => <a key={href} href={href} onClick={() => setMenu(null)}>{label}</a>);
+  const navName = t('Main navigation','メインナビゲーション');
+  return <>
+    <a className="skip" href="#content">{t('Skip to content','本文へ移動')}</a>
+    <header className={'mast' + (solid || (studio && v.party) ? ' solid' : '')}>
+      <div className="shell mast-row">
+        <Wordmark v={v}/>
+        <nav aria-label={navName}>{links}</nav>
+        <div className="utilities">
+          <button className="language" aria-label={t('日本語 — Switch to Japanese','EN — 英語に切り替える')} onClick={v.switchLanguage}>
+            <Globe2 size={17}/><span lang={t('ja','en')}>{t('日本語','EN')}</span>
+          </button>
+          <button className="menu-toggle" aria-label={t('Open menu','メニューを開く')} aria-haspopup="dialog"
+            onClick={e => setMenu({keyboard:e.detail === 0})}><Menu/></button>
+        </div>
+      </div>
+    </header>
+    {menu && <Modal t={t} title={t('Menu','メニュー')} id="menu-title" close={() => setMenu(null)} keyboard={menu.keyboard}>
+      <nav className="menu-list" aria-label={navName}>{links}</nav>
+      <small>{v.preview}</small>
+    </Modal>}
+  </>;
+}
+
+export function Directions({v}) {
+  return <a className="primary" href={maps} target="_blank" rel="noreferrer">
+    {v.t('Get directions','地図で見る')}<ArrowUpRight size={20}/>
+  </a>;
+}
+
+export function Contact({v}) {
+  return <div className="contact">
+    <a href={'mailto:' + email} aria-label={v.t('Email the bar at ','メールでのお問い合わせ先 ')+email}>{email}</a>
+    <a href="tel:+81334230988" aria-label={v.t('Call the bar at ','電話でのお問い合わせ先 ')+'03-3423-0988'}>03-3423-0988</a>
+  </div>;
+}
+
+export function Access({v}) {
+  const {t} = v;
+  const [status,setStatus] = useState('');
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!status) return;
+    const timer = setTimeout(() => setStatus(''), 3000);
+    return () => clearTimeout(timer);
+  }, [status]);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(ref.current.innerText.replace(/\n/g, ' '));
+      setStatus('copied');
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(ref.current);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      setStatus('selected');
+    }
+  }
+  return <section className="access shell" id={v.studio ? 'access' : 'visit'} aria-labelledby="access-title">
+    <div className="access-copy">
+      <h2 id="access-title">{t('Find the bar','アクセス')}</h2>
+      <address ref={ref}>
+        {t('Yua Roppongi Building 2F','東京都港区六本木3-14-9')}<br/>
+        {t('3-14-9 Roppongi, Minato-ku, Tokyo','ユア六本木 2F')}
+      </address>
+      <p>{t('From Roppongi Crossing, walk two traffic lights toward Tokyo Tower. Find us on the left, on the second floor above FamilyMart.',
+        '六本木交差点から東京タワー方面へ、信号を二つ進みます。左手のファミリーマートがあるビルの2階です。')}</p>
+      <div className="actions"><Directions v={v}/>
+        <button className="copy" onClick={copy}><Copy size={16}/>{t('Copy address','住所をコピー')}</button>
+      </div>
+      <span className="copy-status" role="status">{status === 'copied' ? t('Address copied','住所をコピーしました') :
+        status === 'selected' ? t('Address selected. Use Copy on your device.','住所を選択しました。端末のコピー機能をお使いください。') : ''}</span>
+      <Contact v={v}/>
+    </div>
+    <div className="access-photo">
+      <Photo file="store_photo1.jpg" loading="lazy" alt={t('Propaganda’s wooden sign','プロパガンダの木製看板')} fallback={t('Sign photo unavailable','看板の写真を表示できません')}/>
+    </div>
+  </section>;
+}
+
+export function Sample({v}) {
+  const {studio,t} = v;
+  return <section className="sample" id={studio?'schedule':'party'} aria-labelledby="sample-title">
+    <div className="shell sample-row">
+      <img className="seal" src={asset('bar-seal.jpg')} loading="lazy" alt="" width="1254" height="1254" onError={e=>e.target.hidden=true}/>
+      <div>
+        <p className="note">{v.disclosure}</p>
+        <h2 id="sample-title">Velvet Hours</h2>
+      </div>
+      <a className="line-link" href={studio ? '#party' : v.link('studio','#party')}>{v.entry}<ArrowUpRight/></a>
+    </div>
+  </section>;
+}
+
+export function Footer({v}) {
+  return <footer className="shell bottom">
+    <Wordmark v={v}/>
+    <small>{v.preview}</small>
+    {!v.studio && <a href={v.link('studio','#schedule')}>{v.t('Sample schedule','日程のサンプル')}</a>}
+    <a href={v.party && v.studio ? '#party' : '#home'}>{v.t('Back to top','トップへ')}<ArrowUp size={16}/></a>
+  </footer>;
+}
