@@ -6,4 +6,8 @@ preview/*
 !preview/assets/
 !preview/studio/
 !preview/counter/
+!preview/house/
+!preview/menu/
+!preview/parties/
+!preview/ranking/
 preview/studio/*.png

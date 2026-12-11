@@ -94,6 +94,19 @@ small { font-size:12px;line-height:1.55 }
 .bottom { padding-block:32px 40px;border-top:1px solid var(--rule);gap:18px 40px;flex-wrap:wrap }
 .bottom small { color:var(--muted);margin-right:auto }
 .bottom .wordmark { width:114px }
+.mast nav a[aria-current],.menu-list a[aria-current] { color:var(--amber) }
+.verify { color:var(--muted);font-size:13px;line-height:1.5;max-width:60ch }
+.verify::before { content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--amber);margin-right:9px;vertical-align:1px }
+.hours { border-block:1px solid var(--rule);background:#170f0e }
+.hours .shell { padding-block:clamp(28px,3vw,44px) }
+.hours-list { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px clamp(20px,3vw,48px);margin:0 0 22px }
+.hours-list div { min-width:0 }
+.hours-list dt { color:var(--amber);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px }
+:lang(ja) .hours-list dt { letter-spacing:.04em;font-size:13px }
+.hours-list dd { margin:0;font-size:clamp(15px,1.05vw,17px);line-height:1.5 }
+.hours-list div:first-child dd { font:clamp(30px,2.6vw,42px)/1 var(--display);font-variant-numeric:tabular-nums }
+@media(max-width:960px) { .hours-list { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+@media(max-width:420px) { .hours-list { grid-template-columns:1fr;gap:18px } }
 body:has(dialog[open]) { overflow:hidden }
 dialog { padding:0;border:1px solid var(--rule);border-radius:20px;width:min(calc(100% - 32px),460px);max-height:88svh;color:var(--ivory);background:#211816fa }
 dialog::backdrop { background:#090604ba }

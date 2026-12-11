@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import useEmblaCarousel from 'embla-carousel-react';
 import { ArrowDown, ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, MapPin } from 'lucide-react';
-import { Access, Contact, Directions, Footer, Header, Photo, Sample, asset, useVenue } from './venue';
+import { Access, Contact, Directions, Footer, Header, Hours, Photo, Sample, asset, useVenue } from './venue';
 
 // A single stationary concept photograph. Request the venue fallback only on failure.
 function BarScenes({v}) {
@@ -140,20 +140,27 @@ function NightRoll({v}) {
 }
 
 function Details({v}) {
-  const {t} = v;
+  const {t,link} = v;
   return <div className="shell details">
     <section id="bar" aria-labelledby="drinks-title">
       <h2 id="drinks-title">{t('Drinks','ドリンク')}</h2>
-      <div><p>{t('From a cold draft beer to a Lemon Drop shot, explore the bar’s menu.', '生ビールからレモンドロップまで、ドリンクの詳しい内容は公式メニューをご覧ください。')}</p>
-        <a className="line-link" href={t('https://propaganda6.tokyo/english/menu.html','https://propaganda6.tokyo/menu.html')} target="_blank" rel="noreferrer">
-          {t('Drinks menu','ドリンクメニュー')}<ArrowUpRight/></a>
+      <div><p>{t('From a cold draft beer to a Lemon Drop shot: more than 150 drinks, from ¥900.', '生ビールからレモンドロップまで。150種類以上のドリンクを900円から。')}</p>
+        <a className="line-link" href={link('menu')}>{t('See the full menu','メニューを見る')}<ArrowRight/></a>
       </div>
     </section>
     <section id="private" aria-labelledby="private-title">
       <h2 id="private-title">{t('Private parties','貸切パーティー')}</h2>
-      <div><p>{t('Planning a birthday, wedding after-party or farewell? Contact the bar with your date and group size.',
-        '誕生日や結婚式の二次会、送別会に。ご希望の日程と人数を添えて、お店に直接お問い合わせください。')}</p>
+      <div><p>{t('Birthdays, wedding after-parties and farewells for groups of ten or more, with a two-hour free-flow plan.',
+        '誕生日や結婚式の二次会、送別会に。10名様から、2時間飲み放題のプランをご用意しています。')}</p>
+        <a className="line-link" href={link('parties')}>{t('Plans and estimate','プランと見積もり')}<ArrowRight/></a>
         <Contact v={v}/>
+      </div>
+    </section>
+    <section id="kings" aria-labelledby="kings-title">
+      <h2 id="kings-title">{t(<>Shot <em>Kings</em></>,'ショットキング')}</h2>
+      <div><p>{t('One guest drank 1,113 shots here in a single year. Meet the champions of 2009 to 2016.',
+        '1年間で1,113杯のショットを飲んだお客様も。2009年から2016年の王者たち。')}</p>
+        <a className="line-link" href={link('ranking')}>{t('Hall of fame','殿堂入りを見る')}<ArrowRight/></a>
       </div>
     </section>
   </div>;
@@ -173,10 +180,11 @@ function Landing() {
           <p className="deck">{t('Shot Bar Propaganda, since 1997.','ショットバー・プロパガンダ　1997年創業')}</p>
           <div className="actions">
             <Directions v={v}/>
-            <a className="line-link" href="#private">{t('Private parties','貸切パーティー')}<ArrowDownRight/></a>
+            <a className="line-link" href={v.link('menu')}>{t('Drinks menu','ドリンクメニュー')}<ArrowRight/></a>
           </div>
         </div>
       </section>
+      <Hours v={v}/>
       <NightRoll v={v}/>
       <Details v={v}/>
       <Sample v={v}/>

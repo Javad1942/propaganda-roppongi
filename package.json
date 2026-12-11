@@ -9,7 +9,7 @@
     "react-dom": "^19.3.1"
   },
   "scripts": {
-    "build": "esbuild counter.jsx --bundle --minify --outfile=preview/counter/bundle.js && esbuild studio.jsx --bundle --minify --outfile=preview/studio/studio.js"
+    "build": "esbuild counter.jsx --bundle --minify --outfile=preview/counter/bundle.js && esbuild studio.jsx --bundle --minify --outfile=preview/studio/studio.js && esbuild house.jsx --bundle --minify --outfile=preview/house/house.js"
   },
   "devDependencies": {
     "axe-core": "4.14.1"

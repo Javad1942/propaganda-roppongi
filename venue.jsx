@@ -16,7 +16,12 @@ function readLanguage() {
   }
   return (['en', 'ja'].includes(value) ? value : readPreference()) === 'ja';
 }
-export function useVenue(studio = false) {
+// page: 'counter' (default), 'studio' (true is accepted for older callers), or a house page: 'menu', 'parties', 'ranking'.
+export function useVenue(page = 'counter') {
+  if (page === true) page = 'studio';
+  if (!page) page = 'counter';
+  const studio = page === 'studio';
+  const house = !studio && page !== 'counter';
   const [ja, setJa] = useState(readLanguage);
   const [hash, setHash] = useState(location.hash);
   const t = (en, jp) => ja ? jp : en;
@@ -25,8 +30,13 @@ export function useVenue(studio = false) {
   const notice = t('Sample event. No tickets are sold.', 'サンプルイベントです。チケット販売はありません。');
   const disclosure = ja ? <><span>サンプルイベントです。</span><span>チケット販売はありません。</span></> : notice;
   const entry = t('Preview ticket flow', 'チケット画面のプレビュー');
-  const party = hash === '#party' || hash === '#tickets';
-  const sample = party || hash === '#schedule' || studio;
+  const party = !house && (hash === '#party' || hash === '#tickets');
+  const sample = party || (!house && hash === '#schedule') || studio;
+  const pageTitle = {
+    menu: t('Drinks menu', 'ドリンクメニュー'),
+    parties: t('Private parties', '貸切パーティー'),
+    ranking: t('Shot Kings', 'ショットキング')
+  }[page];
   function link(route, anchor = '') {
     return '../' + route + '/?lang=' + lang + anchor;
   }
@@ -40,10 +50,11 @@ export function useVenue(studio = false) {
   useLayoutEffect(() => {
     document.title = [
       sample && notice, party && 'Velvet Hours',
+      pageTitle,
       studio ? t('Event studio', 'イベントスタジオ') : t('Propaganda Shot Bar, Roppongi', '六本木ショットバー・プロパガンダ'),
       preview
     ].filter(Boolean).join(' | ');
-  }, [sample, party, lang]);
+  }, [sample, party, lang, page]);
   useEffect(() => {
     const route = () => setHash(location.hash);
     const restored = e => {
@@ -60,11 +71,11 @@ export function useVenue(studio = false) {
   }, []);
   useLayoutEffect(() => {
     // Native fragments may resolve before the React tree exists, especially on a cold deep link.
-    const aliases = studio ? { '#visit':'access' } : { '#access':'visit', '#schedule':'party', '#tickets':'party' };
+    const aliases = studio ? { '#visit':'access' } : house ? { '#access':'visit' } : { '#access':'visit', '#schedule':'party', '#tickets':'party' };
     const id = aliases[hash] || hash.slice(1);
     if (id) document.getElementById(id)?.scrollIntoView({ block:'start' });
   }, [hash, studio]);
-  return {ja, t, lang, preview, notice, disclosure, entry, party, hash, link, studio, switchLanguage:() => setJa(!ja)};
+  return {ja, t, lang, preview, notice, disclosure, entry, party, hash, link, studio, house, page, switchLanguage:() => setJa(!ja)};
 }
 
 export function Photo({file, alt, fallback, ...props}) {
@@ -94,13 +105,13 @@ export function Modal({title, id, close, children, keyboard, t}) {
 
 function Wordmark({v}) {
   const [failed, setFailed] = useState(false);
-  return <a className="wordmark" aria-label={v.t('Propaganda home','プロパガンダのホーム')} href={v.studio ? v.link('counter') : '#home'}>
+  return <a className="wordmark" aria-label={v.t('Propaganda home','プロパガンダのホーム')} href={v.page === 'counter' ? '#home' : v.link('counter')}>
     {failed ? 'Propaganda' : <img src={asset('propaganda-wordmark.png')} alt="" width="1291" height="542" onError={() => setFailed(true)}/>}
   </a>;
 }
 
 export function Header({v}) {
-  const {t, studio, link, hash} = v;
+  const {t, studio, link, hash, page} = v;
   const [menu, setMenu] = useState(null);
   const [solid, setSolid] = useState(false);
   useEffect(() => {
@@ -113,19 +124,20 @@ export function Header({v}) {
   const items = studio ? [
     [link('counter'), t('The bar','バーの紹介')],
     ['#schedule', t('Sample schedule','日程のサンプル')],
-    [link('counter','#private'), t('Private parties','貸切パーティー')],
+    [link('parties'), t('Private parties','貸切パーティー')],
     ['#access', t('Find us','アクセス')]
   ] : [
-    ['#gallery', t('Inside','店内の様子')],
-    ['#bar', t('Drinks','ドリンク')],
-    ['#private', t('Private parties','貸切パーティー')],
+    [page === 'menu' ? '#content' : link('menu'), t('Menu','メニュー'), 'menu'],
+    [page === 'parties' ? '#content' : link('parties'), t('Private parties','貸切パーティー'), 'parties'],
+    [page === 'ranking' ? '#content' : link('ranking'), t('Shot Kings','ショットキング'), 'ranking'],
     ['#visit', t('Find us','アクセス')]
   ];
-  const links = items.map(([href,label]) => <a key={href} href={href} onClick={() => setMenu(null)}>{label}</a>);
+  const links = items.map(([href,label,id]) => <a key={href} href={href} aria-current={id && id === page ? 'page' : undefined}
+    onClick={() => setMenu(null)}>{label}</a>);
   const navName = t('Main navigation','メインナビゲーション');
   return <>
     <a className="skip" href="#content">{t('Skip to content','本文へ移動')}</a>
-    <header className={'mast' + (solid || (studio && v.party) ? ' solid' : '')}>
+    <header className={'mast' + (solid || v.house || (studio && v.party) ? ' solid' : '')}>
       <div className="shell mast-row">
         <Wordmark v={v}/>
         <nav aria-label={navName}>{links}</nav>
@@ -212,6 +224,31 @@ export function Sample({v}) {
         <h2 id="sample-title">Velvet Hours</h2>
       </div>
       <a className="line-link" href={studio ? '#party' : v.link('studio','#party')}>{v.entry}<ArrowUpRight/></a>
+    </div>
+  </section>;
+}
+
+// Facts republished from the current venue site carry this label until the bar confirms them.
+export function Verify({v, className = ''}) {
+  return <p className={'verify ' + className}>{v.t('From the bar’s current website. Hours and prices await the venue’s confirmation.',
+    '現在の公式サイトの情報です。営業時間・料金は店舗の確認待ちです。')}</p>;
+}
+
+export function Hours({v}) {
+  const {t} = v;
+  const rows = [
+    [t('Open','営業時間'), '19:00 – 5:00'],
+    [t('Happy hour','ハッピーアワー'), t('Every day until 21:00. Drinks ¥500.','毎日21:00まで。ドリンク500円。')],
+    [t('Ladies’ night','レディースナイト'), t('Wednesdays all night, Saturdays until 23:00. Drinks ¥500 for women.','水曜はオールナイト、土曜は23:00まで。女性はドリンク500円。')],
+    [t('Weekends','週末'), t('DJs play house, hip hop, R&B, disco, rock and pop.','DJがHouse、Hip Hop、R&B、Disco、Rock、Popをプレイ。')]
+  ];
+  return <section className="hours" aria-labelledby="hours-title">
+    <div className="shell">
+      <h2 id="hours-title" className="sr">{t('Hours and offers','営業時間とサービス')}</h2>
+      <dl className="hours-list">
+        {rows.map(([term,detail]) => <div key={term}><dt>{term}</dt><dd>{detail}</dd></div>)}
+      </dl>
+      <Verify v={v}/>
     </div>
   </section>;
 }

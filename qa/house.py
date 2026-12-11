@@ -1,0 +1,104 @@
+"""Menu, private parties and Shot Kings. Start serve.py, then run python -B qa/house.py [chrome|webkit]."""
+import json, os, sys
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+BASE = 'http://127.0.0.1:48188/propaganda-roppongi/'
+AXE = Path('node_modules/axe-core/axe.min.js').resolve()
+OUT = Path('design/house'); OUT.mkdir(parents=True, exist_ok=True)
+SIZES = [(320,568),(390,844),(768,1024),(1440,900)]
+LOG = {'runs':[], 'failures':[]}
+
+def axe(p, rid, stage):
+    if not p.evaluate('!!window.axe'): p.add_script_tag(path=AXE)
+    v = p.evaluate("async()=>(await axe.run()).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
+    if v: LOG['failures'].append([rid, stage, 'axe', v])
+
+def run(browser, engine, w, h, lang):
+    rid = f'{engine}-{w}-{lang}'; ja = lang == 'ja'; errors = []
+    ctx = browser.new_context(viewport={'width':w,'height':h}, is_mobile=w<600 and engine=='chrome', has_touch=w<=768)
+    ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith(BASE) else (errors.append('external '+r.request.url), r.abort()))
+    p = ctx.new_page(); p.set_default_timeout(5000)
+    p.on('console', lambda m: errors.append(m.text) if m.type=='error' else None)
+    p.on('pageerror', lambda e: errors.append(str(e)))
+    p.on('response', lambda r: errors.append(f'{r.status} {r.url}') if r.status>=400 else None)
+    def check(name, ok):
+        if not ok: LOG['failures'].append([rid, name])
+    def page(route, hash=''):
+        p.goto(f'{BASE}{route}/?lang={lang}{hash}'); p.wait_for_selector('h1'); p.evaluate('document.fonts.ready')
+        check(route+' overflow', p.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+        check(route+' one h1', p.locator('h1').count()==1)
+        check(route+' lang', p.evaluate('document.documentElement.lang')==lang)
+        check(route+' verify label', p.locator('.verify').count()>=1)
+        check(route+' current nav', p.locator('a[aria-current="page"]').count()>=1 or w<=800)
+        check(route+' address', '2F' in p.locator('address').inner_text())
+        axe(p, rid, route)
+
+    # Menu: sections, filtering, empty state, deep link
+    page('menu')
+    check('menu sections', p.locator('.menu-section').count()==6)
+    names = p.locator('.menu-section li').count()
+    check('menu items', names >= 150)
+    box = p.locator('.search input')
+    box.fill('モヒート' if ja else 'mojito')
+    p.wait_for_timeout(50)
+    check('search hit', p.locator('.menu-section li').count()==1)
+    check('search status', ('1件' if ja else '1 drink found') in p.locator('[role=status]').first.inner_text())
+    box.fill('zzzz')
+    check('search empty', p.locator('.empty').is_visible())
+    p.locator('.empty button').click()
+    check('search reset', p.locator('.menu-section li').count()==names)
+    axe(p, rid, 'menu-after-search')
+    p.locator('.chips a').nth(3).click(); p.wait_for_timeout(400)
+    top = p.evaluate("document.getElementById('whisky').getBoundingClientRect().top")
+    bar = p.evaluate("document.querySelector('.menu-bar').getBoundingClientRect().bottom")
+    check('chip jumps below sticky bar', top >= bar - 2 and top < bar + 140)
+    if w == 390: p.screenshot(path=str(OUT/f'menu-{engine}-{lang}.png'))
+
+    # Parties: estimate arithmetic, warnings, mailto
+    page('parties')
+    total = lambda: p.locator('.estimate-total strong').inner_text()
+    check('default estimate', total()=='¥36,000')  # 6×3,500 + 6×2,500
+    more = p.locator('.stepper').nth(2).locator('button').nth(1)
+    more.click()
+    check('extension estimate', total()=='¥48,000')  # + 12 guests × ¥1,000
+    for _ in range(3): p.locator('.stepper').nth(0).locator('button').nth(0).click()
+    check('minimum warning', p.locator('.estimate-warn').count()==1)
+    mail = p.locator('.estimate .primary').get_attribute('href')
+    check('mailto', mail.startswith('mailto:propaganda@propaganda6.tokyo?subject=') and '3' in mail)
+    axe(p, rid, 'parties-after-input')
+    if w == 390: p.screenshot(path=str(OUT/f'parties-{engine}-{lang}.png'), full_page=True)
+
+    # Shot Kings
+    page('ranking')
+    check('kings', p.locator('.kings-list li').count()==8)
+    check('record', p.locator('.kings-list li.top').count()==1 and '1,113' in p.locator('.record-number').inner_text())
+    check('three-time', p.locator('.king-name small').count()==3)
+    if w == 390: p.screenshot(path=str(OUT/f'ranking-{engine}-{lang}.png'), full_page=True)
+
+    # Home links into the new pages and keeps the language
+    p.goto(f'{BASE}counter/?lang={lang}'); p.wait_for_selector('h1')
+    check('counter hours', p.locator('.hours dd').count()==4)
+    p.locator('#bar .line-link').click(); p.wait_for_selector('.menu-bar')
+    check('counter → menu keeps language', p.evaluate('document.documentElement.lang')==lang)
+    p.go_back(); p.wait_for_selector('#kings')
+    axe(p, rid, 'counter')
+    if errors: LOG['failures'].append([rid, 'errors', errors])
+    LOG['runs'].append(rid)
+    ctx.close()
+
+with sync_playwright() as pw:
+    for engine in sys.argv[1:] or ['chrome','webkit']:
+        if engine == 'chrome': browser = pw.chromium.launch(channel='chrome')
+        else:
+            wk = Path(pw.webkit.executable_path)
+            if not wk.exists(): wk = Path(os.environ['LOCALAPPDATA'])/'ms-playwright/webkit-2395/Playwright.exe'
+            browser = pw.webkit.launch(executable_path=wk)
+        for w,h in SIZES:
+            for lang in ('en','ja'):
+                try: run(browser, engine, w, h, lang)
+                except Exception as e: LOG['failures'].append([f'{engine}-{w}-{lang}', 'exception', str(e)[:400]])
+        browser.close()
+(OUT/'checks.json').write_text(json.dumps(LOG, ensure_ascii=False, indent=2), encoding='utf8')
+print(len(LOG['runs']), 'runs,', len(LOG['failures']), 'failures')
+for f in LOG['failures']: print(json.dumps(f, ensure_ascii=False)[:600])
