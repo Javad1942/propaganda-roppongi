@@ -39,6 +39,8 @@ em { font-weight:400 }
 :lang(ja) { letter-spacing:normal }
 :lang(ja) :is(h1,h2) { font-size:clamp(34px,4.2vw,72px);line-height:1.28;letter-spacing:normal;line-break:strict }
 :lang(ja) p { line-height:1.85;line-break:strict }
+:lang(ja) :is(p,li,h1,h2) { word-break:auto-phrase }
+p,li { text-wrap:pretty }
 small { font-size:12px;line-height:1.55 }
 .shell { width:min(calc(100% - 2 * var(--edge)),1500px);margin-inline:auto }
 .sr,.skip:not(:focus) { clip-path:inset(50%);width:1px;height:1px;white-space:nowrap;overflow:hidden;position:absolute }
@@ -54,7 +56,7 @@ small { font-size:12px;line-height:1.55 }
 .wordmark { display:inline-flex;align-items:center;min-height:44px;width:clamp(124px,10.6vw,165px);font:32px var(--display) }
 .wordmark img { width:100%;height:auto;filter:brightness(0) invert(.97) sepia(.13) }
 .mast nav { position:absolute;left:50%;transform:translateX(-50%);gap:clamp(26px,3vw,50px);white-space:nowrap }
-.mast nav a,.language,.bottom a:not(.wordmark),.copy,.back { font-size:15px;min-height:44px;display:inline-flex;align-items:center;gap:9px }
+.mast nav a,.language,.bottom a:not(.wordmark),.copy,.taxi,.back { font-size:15px;min-height:44px;display:inline-flex;align-items:center;gap:9px }
 .mast nav a { transition:color .16s ease }
 .language { font-size:14px;gap:8px }
 .menu-toggle { display:none;width:44px;height:44px;justify-content:center }
@@ -88,7 +90,7 @@ small { font-size:12px;line-height:1.55 }
 .copy-status { display:block;min-height:28px;font-size:14px;color:var(--amber) }
 .contact { flex-wrap:wrap;gap:0 24px }
 .contact a { min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#fff6e980;overflow-wrap:anywhere }
-.access-photo { height:100%;max-height:560px;min-height:320px;position:relative }
+.access-photo { aspect-ratio:3/2;position:relative }
 .access-photo>img { position:absolute;inset:0;width:100%;height:100% }
 .photo-missing { display:grid;place-items:center;padding:20px;width:100%;height:100%;background:var(--wine);color:var(--ivory);text-align:center }
 .bottom { padding-block:32px 40px;border-top:1px solid var(--rule);gap:18px 40px;flex-wrap:wrap }
@@ -97,16 +99,17 @@ small { font-size:12px;line-height:1.55 }
 .mast nav a[aria-current],.menu-list a[aria-current] { color:var(--amber) }
 .verify { color:var(--muted);font-size:13px;line-height:1.5;max-width:60ch }
 .verify::before { content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--amber);margin-right:9px;vertical-align:1px }
-.hours { border-block:1px solid var(--rule);background:#170f0e }
-.hours .shell { padding-block:clamp(28px,3vw,44px) }
-.hours-list { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px clamp(20px,3vw,48px);margin:0 0 22px }
-.hours-list div { min-width:0 }
-.hours-list dt { color:var(--amber);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px }
-:lang(ja) .hours-list dt { letter-spacing:.04em;font-size:13px }
-.hours-list dd { margin:0;font-size:clamp(15px,1.05vw,17px);line-height:1.5 }
-.hours-list div:first-child dd { font:clamp(30px,2.6vw,42px)/1 var(--display);font-variant-numeric:tabular-nums }
-@media(max-width:960px) { .hours-list { grid-template-columns:repeat(2,minmax(0,1fr)) } }
-@media(max-width:420px) { .hours-list { grid-template-columns:1fr;gap:18px } }
+.route { counter-reset:step;list-style:none;margin:0;padding:0;max-width:46ch }
+.route li { counter-increment:step;position:relative;padding:0 0 18px 44px;font-size:clamp(16px,1.15vw,19px);color:#e4d9cf }
+:lang(ja) .route li { line-height:1.75 }
+.route li::before { content:counter(step);position:absolute;left:0;top:-1px;width:28px;height:28px;border-radius:50%;border:1px solid var(--amber);color:var(--amber);display:grid;place-items:center;font-size:14px;line-height:1 }
+.route li:not(:last-child)::after { content:"";position:absolute;left:14px;top:31px;bottom:5px;width:1px;background:#f6c36766 }
+.access .route + .actions { margin-top:12px }
+.access:has(.route) address { margin-bottom:28px }
+.taxi-card { background:var(--ivory);color:#1b1110;border-radius:10px;padding:22px 20px;margin-bottom:16px }
+.taxi-card p { color:inherit;font-size:17px;line-height:1.7 }
+.taxi-card .taxi-address { font-size:clamp(30px,9vw,40px);font-weight:700;line-height:1.35;margin:10px 0 14px }
+button,.chips a { -webkit-user-select:none;user-select:none }
 body:has(dialog[open]) { overflow:hidden }
 dialog { padding:0;border:1px solid var(--rule);border-radius:20px;width:min(calc(100% - 32px),460px);max-height:88svh;color:var(--ivory);background:#211816fa }
 dialog::backdrop { background:#090604ba }
@@ -120,7 +123,7 @@ dialog[open]:not(.instant) { animation:arrive .2s var(--ease) }
 .menu-list { display:grid;margin-bottom:22px }
 .menu-list a { display:block;padding:16px 0;border-bottom:1px solid var(--rule);font-size:19px }
 @media(hover:hover) and (pointer:fine) {
-  .mast nav a:hover,.language:hover,.line-link:hover,.bottom a:hover,.contact a:hover,.copy:hover,.menu-list a:hover,.back:hover { color:var(--amber) }
+  .mast nav a:hover,.language:hover,.line-link:hover,.bottom a:hover,.contact a:hover,.copy:hover,.taxi:hover,.menu-list a:hover,.back:hover { color:var(--amber) }
   .primary:hover { background-color:#ffda91 }
   .circle:not(:disabled):hover { background-color:var(--ivory);color:var(--ink) }
 }
@@ -139,7 +142,7 @@ dialog[open]:not(.instant) { animation:arrive .2s var(--ease) }
   .sample-row { display:grid;grid-template-columns:auto 1fr;gap:10px 20px }
   .sample-row .line-link { grid-column:2;justify-self:start;margin:0 }
   .access { grid-template-columns:1fr;gap:32px }
-  .access-photo { aspect-ratio:1.6;min-height:0;width:100%;height:auto }
+  .access-photo { width:100% }
   .access p { max-width:52ch }
 }
 @media(max-width:600px) {
@@ -150,7 +153,7 @@ dialog[open]:not(.instant) { animation:arrive .2s var(--ease) }
   .language { font-size:13px;gap:6px }
   .actions { gap:20px }
   .primary { font-size:15px;min-height:50px;gap:15px;padding:0 21px }
-  .line-link,.copy { font-size:15px;gap:8px }
+  .line-link,.copy,.taxi { font-size:15px;gap:8px }
   .sample-row { display:block }
   .sample-row .seal { width:66px;margin-bottom:20px }
   .sample-row .line-link { margin-top:14px }
@@ -165,7 +168,7 @@ dialog[open]:not(.instant) { animation:arrive .2s var(--ease) }
   .actions { gap:14px }
   .primary { font-size:14px;gap:9px;padding:0 15px }
   .primary svg { width:17px }
-  .line-link,.copy { font-size:14px;gap:5px }
+  .line-link,.copy,.taxi { font-size:14px;gap:5px }
   .utilities { gap:10px }
   .line-link svg { width:16px }
 }

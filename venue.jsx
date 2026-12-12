@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUp, ArrowUpRight, Copy, Globe2, Menu, X } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, CarTaxiFront, Copy, Globe2, Menu, X } from 'lucide-react';
 
 export const asset = name => '../assets/' + name;
 export const maps = 'https://www.google.com/maps?cid=4595415016639323247';
@@ -106,7 +106,7 @@ export function Modal({title, id, close, children, keyboard, t}) {
 function Wordmark({v}) {
   const [failed, setFailed] = useState(false);
   return <a className="wordmark" aria-label={v.t('Propaganda home','プロパガンダのホーム')} href={v.page === 'counter' ? '#home' : v.link('counter')}>
-    {failed ? 'Propaganda' : <img src={asset('propaganda-wordmark.png')} alt="" width="1291" height="542" onError={() => setFailed(true)}/>}
+    {failed ? 'Propaganda' : <img src={asset('propaganda-wordmark.webp')} alt="" width="520" height="218" onError={() => setFailed(true)}/>}
   </a>;
 }
 
@@ -173,6 +173,7 @@ export function Contact({v}) {
 export function Access({v}) {
   const {t} = v;
   const [status,setStatus] = useState('');
+  const [taxi,setTaxi] = useState(null);
   const ref = useRef(null);
   useEffect(() => {
     if (!status) return;
@@ -199,14 +200,26 @@ export function Access({v}) {
         {t('Yua Roppongi Building 2F','東京都港区六本木3-14-9')}<br/>
         {t('3-14-9 Roppongi, Minato-ku, Tokyo','ユア六本木 2F')}
       </address>
-      <p>{t('From Roppongi Crossing, walk two traffic lights toward Tokyo Tower. Find us on the left, on the second floor above FamilyMart.',
-        '六本木交差点から東京タワー方面へ、信号を二つ進みます。左手のファミリーマートがあるビルの2階です。')}</p>
+      <ol className="route">
+        <li>{t('Start at Roppongi Crossing, three minutes away on foot.','六本木交差点からスタート。徒歩3分です。')}</li>
+        <li>{t('Walk toward Tokyo Tower and pass two traffic lights.','東京タワー方面へ、信号を二つ進みます。')}</li>
+        <li>{t('Look for FamilyMart on your left. We’re on the second floor, right above it.','左手にファミリーマートのあるビルが目印。その2階です。')}</li>
+      </ol>
       <div className="actions"><Directions v={v}/>
         <button className="copy" onClick={copy}><Copy size={16}/>{t('Copy address','住所をコピー')}</button>
+        {!v.ja && <button className="taxi" aria-haspopup="dialog" onClick={e => setTaxi({keyboard:e.detail === 0})}><CarTaxiFront size={18}/>Show a taxi driver</button>}
       </div>
       <span className="copy-status" role="status">{status === 'copied' ? t('Address copied','住所をコピーしました') :
         status === 'selected' ? t('Address selected. Use Copy on your device.','住所を選択しました。端末のコピー機能をお使いください。') : ''}</span>
       <Contact v={v}/>
+      {taxi && <Modal t={t} title="For your driver" id="taxi-title" keyboard={taxi.keyboard} close={() => setTaxi(null)}>
+        <div className="taxi-card" lang="ja">
+          <p>ここまでお願いします。</p>
+          <p className="taxi-address">東京都港区<br/>六本木3-14-9<br/>ユア六本木</p>
+          <p>1階にファミリーマートがあるビルです。<br/>電話　03-3423-0988</p>
+        </div>
+        <small>It says: “Please take me here”, with the address, the FamilyMart on the ground floor and our phone number.</small>
+      </Modal>}
     </div>
     <div className="access-photo">
       <Photo file="store_photo1.jpg" loading="lazy" alt={t('Propaganda’s wooden sign','プロパガンダの木製看板')} fallback={t('Sign photo unavailable','看板の写真を表示できません')}/>
@@ -232,25 +245,6 @@ export function Sample({v}) {
 export function Verify({v, className = ''}) {
   return <p className={'verify ' + className}>{v.t('From the bar’s current website. Hours and prices await the venue’s confirmation.',
     '現在の公式サイトの情報です。営業時間・料金は店舗の確認待ちです。')}</p>;
-}
-
-export function Hours({v}) {
-  const {t} = v;
-  const rows = [
-    [t('Open','営業時間'), '19:00 – 5:00'],
-    [t('Happy hour','ハッピーアワー'), t('Every day until 21:00. Drinks ¥500.','毎日21:00まで。ドリンク500円。')],
-    [t('Ladies’ night','レディースナイト'), t('Wednesdays all night, Saturdays until 23:00. Drinks ¥500 for women.','水曜はオールナイト、土曜は23:00まで。女性はドリンク500円。')],
-    [t('Weekends','週末'), t('DJs play house, hip hop, R&B, disco, rock and pop.','DJがHouse、Hip Hop、R&B、Disco、Rock、Popをプレイ。')]
-  ];
-  return <section className="hours" aria-labelledby="hours-title">
-    <div className="shell">
-      <h2 id="hours-title" className="sr">{t('Hours and offers','営業時間とサービス')}</h2>
-      <dl className="hours-list">
-        {rows.map(([term,detail]) => <div key={term}><dt>{term}</dt><dd>{detail}</dd></div>)}
-      </dl>
-      <Verify v={v}/>
-    </div>
-  </section>;
 }
 
 export function Footer({v}) {

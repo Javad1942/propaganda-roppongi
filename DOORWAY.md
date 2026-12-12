@@ -115,3 +115,21 @@ Decision change, approved by Javad: hours, happy hour, ladies' night, drink pric
 Open with the venue: the source prints one price under the first drink of a run, so each run is shown as a price tier (an inference). Kirin Ichiban bottle is ¥900 on the EN page and ¥950 on JA (shown ¥900). The run from Fresh Mojito to the frozen cocktails is shown at ¥1,200. The 10-guest minimum is shown for the whole party plan. Party estimate = men × 3,500 + women × 2,500 + guests × 1,000 per extra hour, capped at 5 hours. Enquiries stay a `mailto:` with prefilled text; the page collects nothing. Shot Kings is typographic; the archive's guest photos were not copied.
 
 Evidence: `python -B qa/house.py` covers 16 runs (Chrome + WebKit, EN/JA, 320/390/768/1440) with search, chips, estimate maths, mailto, language carry-over and axe on every stage; 0 failures. Existing `qa/check.py` (16 runs) and `qa/party.py` (16 runs, 64 axe scans) pass. 390 px captures are in `design/house/`. Not done: physical phone, push or Pages publish.
+
+## Lantern home • 12 Dec 2026 (Claude)
+
+Branch `feat/lantern-home`, merged to main for the Pages preview. The 48 downloaded Codex skills were copied to `~/.claude/skills` (the bundled `.system` ones were left out; the Bash pre-approval line was removed from `extract-design`). Used here: `frontend-design` (one memorable element, no uppercase eyebrows), `web-design-motion` (keep the approved brand, complete static baseline), `choreograph` and `emil-design-eng` (one lighting sequence), `mobile-native` (svh, safe area, gated hover), `ui-ux-pro-max` (checklist only; its generic palette and fonts were rejected). `image-to-code` needs an image generator and was not used. No GSAP or Glisse in the bundles.
+
+| Before | After | Why |
+| --- | --- | --- |
+| Four-column hours band | `tonight.jsx`: one lantern per opening hour, day picker, offer bars, Tokyo clock | The bar's own lanterns carry the opening hours. Gold = ¥500 for everyone |
+| Three text-only rows | Drinks with real prices, the 1,113-shot record as 正 tally marks, private booth photo with plan prices | Each link shows what is behind it |
+| Directions paragraph | Three numbered steps and a "Show a taxi driver" card in Japanese (EN only) | Visitors can hand over their phone |
+| No directions button mid-page on phones | Quick bar between the hero and the address | Getting there is the main action |
+| Blank favicon, no share image, 412 KB wordmark | Bar seal icon, `share.jpg` from the wooden sign, 49 KB wordmark | Shared links look finished and load faster |
+
+Motion: lanterns light left to right once, 340 ms each, waits shrinking to 420 ms; day changes are instant; reduced motion shows them lit. A cross-document view transition was tried and removed because it crashed the WebKit test build.
+
+New facts from propaganda6.tokyo (12 Dec 2026): weekdays calm and Fri/Sat club mood, three minutes on foot from the crossing. "Open now" follows 19:00–5:00 every day because the site names no closing days: the venue must confirm holidays. Cover charge, ID, payment and smoking are not stated there, so the page does not mention them.
+
+Evidence: `qa/clock.py` (7 time boundaries from a New York browser), `qa/house.py`, `qa/check.py`, `qa/party.py`, `qa/contrast.py`, `qa/touch.py`. `qa/home_shots.py` writes captures to `design/house/home/`. Not done: physical phones, a native Japanese copy review.

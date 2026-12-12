@@ -151,7 +151,7 @@ function Pass({v,order}) {
     <div className="pass-card">
       <div className="pass-top">
         <div><small>{t('Design preview','デザインプレビュー')}</small><strong>Velvet <em>Hours</em></strong></div>
-        <img src={asset('propaganda-wordmark.png')} width="88" height="38" alt="Propaganda" onError={e=>e.target.hidden=true}/>
+        <img src={asset('propaganda-wordmark.webp')} width="88" height="37" alt="Propaganda" onError={e=>e.target.hidden=true}/>
       </div>
       <div className="pass-stub" role="status" aria-atomic="true">
         <div><small>{t('Sample','サンプル')} {String(index+1).padStart(2,'0')} / {String(count).padStart(2,'0')}</small>

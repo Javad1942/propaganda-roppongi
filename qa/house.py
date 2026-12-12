@@ -78,7 +78,26 @@ def run(browser, engine, w, h, lang):
 
     # Home links into the new pages and keeps the language
     p.goto(f'{BASE}counter/?lang={lang}'); p.wait_for_selector('h1')
-    check('counter hours', p.locator('.hours dd').count()==4)
+    check('lantern per hour', p.locator('.string li').count()==11)
+    for day, offers, hot in ((2,2,2),(5,2,2),(0,1,2)):  # Wed, Sat, Mon
+        p.locator('.days button').nth(day).click()
+        check(f'offers on day {day}', p.locator('.offers li').count()==offers and p.locator('.string .warm').count()==hot)
+    check('tally adds up to the record', p.locator('.tally-wall').inner_text().count('正')*5+3==1113)
+    p.wait_for_timeout(250); axe(p, rid, 'home')
+    if not ja:
+        p.locator('.taxi').focus(); p.keyboard.press('Enter'); p.wait_for_timeout(250)
+        check('taxi card', '六本木3-14-9' in p.locator('dialog').inner_text())
+        axe(p, rid, 'taxi')
+        if w == 390: p.wait_for_timeout(300); p.screenshot(path=str(OUT/f'taxi-{engine}.png'))
+        p.keyboard.press('Escape')
+        check('taxi focus restored', p.evaluate("document.activeElement.classList.contains('taxi')"))
+    else: check('no taxi card in Japanese', p.locator('.taxi').count()==0)
+    if w <= 800:
+        p.locator('#kings').scroll_into_view_if_needed(); p.wait_for_timeout(500)
+        check('quick bar shows mid-page', p.locator('.quick.on').count()==1)
+        if w == 390: p.screenshot(path=str(OUT/f'quick-{engine}-{lang}.png'))
+        p.locator('address').scroll_into_view_if_needed(); p.wait_for_timeout(500)
+        check('quick bar leaves at the address', p.locator('.quick.on').count()==0)
     p.locator('#bar .line-link').click(); p.wait_for_selector('.menu-bar')
     check('counter → menu keeps language', p.evaluate('document.documentElement.lang')==lang)
     p.go_back(); p.wait_for_selector('#kings')

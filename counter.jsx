@@ -2,7 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import useEmblaCarousel from 'embla-carousel-react';
 import { ArrowDown, ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, MapPin } from 'lucide-react';
-import { Access, Contact, Directions, Footer, Header, Hours, Photo, Sample, asset, useVenue } from './venue';
+import { Access, Contact, Directions, Footer, Header, Photo, Sample, asset, useVenue } from './venue';
+import { QuickBar, Status, Tonight, useTokyo } from './tonight';
+import { kings, menu, party } from './house-data';
 
 // A single stationary concept photograph. Request the venue fallback only on failure.
 function BarScenes({v}) {
@@ -102,7 +104,7 @@ function NightRoll({v}) {
   const caption = photos[index][ja ? 2 : 1];
   return <section id="gallery" className="shell gallery" aria-labelledby="gallery-title" aria-roledescription={t('carousel','カルーセル')}>
     <div className="gallery-intro">
-      <h2 id="gallery-title">{t(<>Inside <em>The Prop</em></>,'店内の様子')}</h2>
+      <h2 id="gallery-title">{t('Inside the bar','店内の様子')}</h2>
       <p>{t('Pull up a stool under the red lanterns. If you’ve got a song in mind, ask for it at the bar.',
       '赤い提灯の下、カウンターで一杯。聴きたい曲があれば、スタッフにリクエストしてみてください。')}</p>
     </div>
@@ -139,36 +141,76 @@ function NightRoll({v}) {
   </section>;
 }
 
-function Details({v}) {
+// A short pour list. Names only: the prices come from the same data as the full menu.
+const picks = ['Kirin Ichiban draft','Lemon Drop (shaken)','Moscow Mule','Samurai Bomb','The Macallan 12 years','Patrón'];
+const tiers = menu.flatMap(s => s.groups).flatMap(g => g.tiers || []);
+const pours = picks.map(name => {
+  const tier = tiers.find(x => x.items.some(([en]) => en === name));
+  const [en,jp] = tier.items.find(([en]) => en === name);
+  return [en.replace(' (shaken)',''), jp.replace('（シェイク）',''), tier.price];
+});
+const yen = n => '¥' + n.toLocaleString('en-US');
+
+function Drinks({v}) {
+  const {t,ja,link} = v;
+  return <section id="bar" className="drinks shell" aria-labelledby="drinks-title">
+    <div className="drinks-photo">
+      <Photo file="store_photo2.jpg" loading="lazy" alt={t('Backlit bottle shelves and beer taps behind the counter','明かりに照らされたボトル棚とビールサーバー')}
+        fallback={t('Photo unavailable','写真を表示できません')}/>
+    </div>
+    <div className="drinks-copy">
+      <h2 id="drinks-title">{t('Over 150 drinks, from ¥900','150種類以上、900円から')}</h2>
+      <ul className="pours">
+        {pours.map(([en,jp,price]) => <li key={en}><span>{ja ? jp : en}</span><b>{yen(price)}</b></li>)}
+      </ul>
+      <a className="line-link" href={link('menu')}>{t('See the full menu','メニューを見る')}<ArrowRight/></a>
+    </div>
+  </section>;
+}
+
+// 正 is how Japan counts in fives, one stroke per shot. 下 is its first three strokes.
+function Kings({v}) {
   const {t,link} = v;
-  return <div className="shell details">
-    <section id="bar" aria-labelledby="drinks-title">
-      <h2 id="drinks-title">{t('Drinks','ドリンク')}</h2>
-      <div><p>{t('From a cold draft beer to a Lemon Drop shot: more than 150 drinks, from ¥900.', '生ビールからレモンドロップまで。150種類以上のドリンクを900円から。')}</p>
-        <a className="line-link" href={link('menu')}>{t('See the full menu','メニューを見る')}<ArrowRight/></a>
+  const [year,name,shots] = kings.reduce((a,b) => b[2] > a[2] ? b : a);
+  const tally = '正'.repeat(Math.floor(shots/5)) + ['','一','丅','下','止'][shots%5];
+  return <section id="kings" className="tally" aria-labelledby="kings-title">
+    <div className="shell tally-row">
+      <div className="tally-copy">
+        <h2 id="kings-title"><span className="tally-number">{shots.toLocaleString('en-US')}</span>{' '}{t('shots in one year','杯。1年間のショット記録')}</h2>
+        <p>{t(<>{name} set the bar’s record in {year}. In Japan you count in fives with the five strokes of <span lang="ja">正</span>, so here is every single shot.</>,
+          <>{year}年、{name}さんが打ち立てた店の最高記録。「正」の字で一杯ずつ数えると、こうなります。</>)}</p>
+        <a className="line-link" href={link('ranking')}>{t('Meet the Shot Kings','歴代ショットキングを見る')}<ArrowRight/></a>
       </div>
-    </section>
-    <section id="private" aria-labelledby="private-title">
-      <h2 id="private-title">{t('Private parties','貸切パーティー')}</h2>
-      <div><p>{t('Birthdays, wedding after-parties and farewells for groups of ten or more, with a two-hour free-flow plan.',
-        '誕生日や結婚式の二次会、送別会に。10名様から、2時間飲み放題のプランをご用意しています。')}</p>
-        <a className="line-link" href={link('parties')}>{t('Plans and estimate','プランと見積もり')}<ArrowRight/></a>
-        <Contact v={v}/>
-      </div>
-    </section>
-    <section id="kings" aria-labelledby="kings-title">
-      <h2 id="kings-title">{t(<>Shot <em>Kings</em></>,'ショットキング')}</h2>
-      <div><p>{t('One guest drank 1,113 shots here in a single year. Meet the champions of 2009 to 2016.',
-        '1年間で1,113杯のショットを飲んだお客様も。2009年から2016年の王者たち。')}</p>
-        <a className="line-link" href={link('ranking')}>{t('Hall of fame','殿堂入りを見る')}<ArrowRight/></a>
-      </div>
-    </section>
-  </div>;
+      <p className="tally-wall" lang="ja" aria-hidden="true">{tally}</p>
+    </div>
+  </section>;
+}
+
+function Private({v}) {
+  const {t,link} = v;
+  return <section id="private" className="private shell" aria-labelledby="private-title">
+    <div className="private-copy">
+      <h2 id="private-title">{t('Bring the whole party','貸切パーティー')}</h2>
+      <p>{t('Birthdays, wedding after-parties and farewells, with two hours of free-flow drinks.','誕生日、結婚式の二次会、送別会に。2時間飲み放題のプランです。')}</p>
+      <dl className="private-facts">
+        <div><dt>{t('Men','男性')}</dt><dd>{yen(party.men)}</dd></div>
+        <div><dt>{t('Women','女性')}</dt><dd>{yen(party.women)}</dd></div>
+        <div><dt>{t('Guests','人数')}</dt><dd>{party.minimum}–{party.standing}</dd></div>
+      </dl>
+      <a className="line-link" href={link('parties')}>{t('Plans and estimate','プランと見積もり')}<ArrowRight/></a>
+      <Contact v={v}/>
+    </div>
+    <div className="private-photo">
+      <Photo file="store_photo5.jpg" loading="lazy" alt={t('Black leather booth behind a rope, with a small red table','ロープで仕切られた黒い革のソファ席と赤いテーブル')}
+        fallback={t('Photo unavailable','写真を表示できません')}/>
+    </div>
+  </section>;
 }
 
 function Landing() {
   const v = useVenue();
   const {t} = v;
+  const now = useTokyo();
   return <div id="home">
     <Header v={v}/>
     <main id="content">
@@ -177,20 +219,23 @@ function Landing() {
         <div className="hero-body shell">
           <p className="place"><MapPin size={16}/>{t('Roppongi, Tokyo','東京・六本木')} <span/> 2F</p>
           <h1 id="hero-title">{t(<>Meet me<br/><em>upstairs.</em></>,<>六本木の<br/>二階で。</>)}</h1>
-          <p className="deck">{t('Shot Bar Propaganda, since 1997.','ショットバー・プロパガンダ　1997年創業')}</p>
+          <p className="deck">{t('Shot Bar Propaganda, since 1997.','ショットバー・プロパガンダ　1997年創業')}<Status v={v} now={now}/></p>
           <div className="actions">
             <Directions v={v}/>
             <a className="line-link" href={v.link('menu')}>{t('Drinks menu','ドリンクメニュー')}<ArrowRight/></a>
           </div>
         </div>
       </section>
-      <Hours v={v}/>
+      <Tonight v={v} now={now}/>
       <NightRoll v={v}/>
-      <Details v={v}/>
+      <Drinks v={v}/>
+      <Kings v={v}/>
+      <Private v={v}/>
       <Sample v={v}/>
       <Access v={v}/>
     </main>
     <Footer v={v}/>
+    <QuickBar v={v} now={now}/>
   </div>;
 }
 createRoot(document.getElementById('root')).render(<Landing/>);
