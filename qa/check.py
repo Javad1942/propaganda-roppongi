@@ -63,7 +63,7 @@ def matrix(browser,engine,w,h,lang):
     p.on('console',lambda x: result['errors'].append(x.text) if x.type=='error' else None)
     p.on('pageerror',lambda e: result['errors'].append(str(e)))
     p.on('response',lambda r:result['errors'].append(f'{r.status} {r.url}') if r.status>=400 else None)
-    p.on('requestfailed',lambda r:result['errors'].append(str(r.failure)+' '+r.url) if 'ABORT' not in str(r.failure).upper() else None)
+    p.on('requestfailed',lambda r:result['errors'].append(str(r.failure)+' '+r.url) if not any(w in str(r.failure).upper() for w in ('ABORT','CANCELLED')) else None)
     step='root'
     try:
         def settle():
@@ -71,10 +71,11 @@ def matrix(browser,engine,w,h,lang):
             p.evaluate("""async () => {
               await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
               await document.fonts.ready;
-              await Promise.all(Array.from(document.images).filter(el=>{
+              // A lazy image WebKit has not requested yet never decodes, so the wait is capped.
+              await Promise.race([new Promise(r=>setTimeout(r,1500)),Promise.all(Array.from(document.images).filter(el=>{
                 const r=el.getBoundingClientRect();
                 return r.top<innerHeight+800 && r.bottom>-800 && !el.complete;
-              }).map(el=>el.decode().catch(()=>{})));
+              }).map(el=>el.decode().catch(()=>{})))]);
             }""")
         def ready():
             p.wait_for_selector('h1')
@@ -113,19 +114,19 @@ def matrix(browser,engine,w,h,lang):
         step='landing axe'
         axe(p,'counter',result)
         step='language'
-        p.locator('.language').click()
+        p.locator('.language:not([inert])').click()
         other='en' if ja else 'ja'
         expect(p.locator('html')).to_have_attribute('lang',other)
         assert 'lang='+other in p.url
         settle()
         p.reload()
         expect(p.locator('html')).to_have_attribute('lang',other)
-        p.locator('.language').click()
+        p.locator('.language:not([inert])').click()
         ready()
         result['checks'].append('switch & reload')
         step='menu'
         if w<=800:
-            button=p.locator('.menu-toggle')
+            button=p.locator('.menu-toggle:not([inert])')
             button.focus()
             button.press('Enter')
             expect(p.locator('dialog')).to_be_visible()
@@ -139,7 +140,7 @@ def matrix(browser,engine,w,h,lang):
         else:
             p.locator('.mast [href="#visit"]').click()
         expect(p.locator('address')).to_be_in_viewport()
-        p.locator('.copy').click()
+        p.locator('.copy:not([inert])').click()
         expect(p.locator('.copy-status')).not_to_be_empty()
         result['checks'].append('nav, address, copy or selection fallback')
         step='gallery keyboard'
@@ -148,7 +149,7 @@ def matrix(browser,engine,w,h,lang):
         p.wait_for_selector('.album-slide img')
         track=p.locator('#roll-track')
         track.focus()
-        for key,index in [('ArrowRight',1),('End',4),('ArrowLeft',3),('Home',0)]:
+        for key,index in [('ArrowRight',1),('End',6),('ArrowLeft',5),('Home',0)]:
             p.keyboard.press(key)
             expect(p.locator('.album-slide').nth(index)).to_have_attribute('aria-hidden','false')
         assert_clean(p)
@@ -171,17 +172,17 @@ def matrix(browser,engine,w,h,lang):
         plus=p.locator('.people').first.locator('button').last
         plus.click()
         expect(p.locator('.people output')).to_have_text(['2','0'])
-        p.locator('.review').press('Enter')
+        p.locator('.review:not([inert])').press('Enter')
         expect(p.locator('dialog')).to_contain_text(notice)
         expect(p.locator('dialog')).to_contain_text('2')
-        expect(p.locator('dialog .circle')).to_be_focused()
+        expect(p.locator('dialog .circle:not([inert])')).to_be_focused()
         if w==390:
             p.screenshot(path=OUT/f'{engine}-dialog-{lang}.jpg')
             axe(p,'review',result)
         p.keyboard.press('Escape')
-        expect(p.locator('.review')).to_be_focused()
-        p.locator('.review').click()
-        p.locator('dialog .edit').click()
+        expect(p.locator('.review:not([inert])')).to_be_focused()
+        p.locator('.review:not([inert])').click()
+        p.locator('dialog .edit:not([inert])').click()
         expect(p.locator('dialog')).to_have_count(0)
         result['checks'].append('sample party, stepper, review, Escape, close, focus restoration')
         step='history'
@@ -214,7 +215,7 @@ def matrix(browser,engine,w,h,lang):
         settle()
         p.locator('#party .line-link').click()
         p.wait_for_url('**/studio/**#party')
-        p.locator('.language').click()
+        p.locator('.language:not([inert])').click()
         expect(p.locator('html')).to_have_attribute('lang',other)
         settle()
         p.go_back()
@@ -245,7 +246,7 @@ def matrix(browser,engine,w,h,lang):
         first=p.locator('.album-slide img').first
         expect(first).to_be_visible()
         assert first.evaluate("img=>getComputedStyle(img).transform==='none' && getComputedStyle(img).opacity==='1' && getComputedStyle(img).transitionDuration==='0s'")
-        p.locator('#gallery .circle').last.click()
+        p.locator('#gallery .circle:not([inert])').last.click()
         second=p.locator('.album-slide').nth(1)
         expect(second).to_have_attribute('aria-hidden','false')
         assert abs(second.bounding_box()['x']-p.locator('#roll-track').bounding_box()['x'])<1, 'slide did not settle instantly'
@@ -277,7 +278,7 @@ def failure_tests(browser,engine):
     expect(p.locator('.album-slide').nth(1)).to_have_attribute('aria-hidden','false')
     assert_clean(p)
     p.goto(BASE+'studio/?lang=ja#party')
-    expect(p.locator('.review')).to_be_visible()
+    expect(p.locator('.review:not([inert])')).to_be_visible()
     assert_clean(p)
     TMP[engine+' image faults']='primary, secondary, gallery and event fallback OK'
     p.unroute_all()
@@ -299,7 +300,7 @@ with sync_playwright() as pw:
         TMP['bundles'][route]=hashlib.sha256(remote).hexdigest()
         request.dispose()
     for engine in sys.argv[1:] or ['chrome','webkit']:
-        if engine=='chrome': browser=pw.chromium.launch(channel='chrome')
+        if engine=='chrome': browser=pw.chromium.launch(channel='chrome',args=['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist'])
         else:
             wk=Path(pw.webkit.executable_path)
             if not wk.exists(): wk=Path(os.environ['LOCALAPPDATA'])/'ms-playwright/webkit-2395/Playwright.exe'

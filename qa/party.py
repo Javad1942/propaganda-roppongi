@@ -23,7 +23,7 @@ def audit(page, container, step, record):
     """Screenshot the actual frame and keep all axe findings, including manual checks."""
     page.evaluate("""async () => {
         await document.fonts.ready;
-        await Promise.all(document.getAnimations().filter(a=>a.effect.getTiming().iterations!==Infinity)
+        await Promise.all(document.getAnimations().filter(a=>a.timeline===document.timeline && a.effect.getTiming().iterations!==Infinity)
                           .map(a=>a.finished.catch(()=>{})));
     }""")
     name = f"{record['id']}-{step}.jpg"
@@ -83,7 +83,7 @@ def exercise(browser, engine, size, lang):
 
     tickets = page.locator('#tickets')
     rows = tickets.locator('.people')
-    review = tickets.locator('.review')
+    review = tickets.locator('.review:not([inert])')
     dialog = page.locator('dialog.checkout[open]')
     first = rows.nth(0).locator('button')
     second = rows.nth(1).locator('button')
@@ -145,7 +145,7 @@ def exercise(browser, engine, size, lang):
         dismissed()
         activate(review)
         at_step('review')
-        activate(dialog.locator('.edit'))
+        activate(dialog.locator('.edit:not([inert])'))
         dismissed()
         record['checks'].append('Escape, close and edit preserve quantities and total')
 
@@ -155,22 +155,22 @@ def exercise(browser, engine, size, lang):
         expect(dialog).to_contain_text(money(8200))
         audit(page, dialog, stage, record)
         stage = 'payment'
-        activate(dialog.locator('.next'))
+        activate(dialog.locator('.next:not([inert])'))
         at_step(stage)
         expect(dialog).to_contain_text(money(8200))
         audit(page, dialog, stage, record)
         wallet=dialog.locator('.methods button').last
         activate(wallet)
         expect(wallet).to_have_attribute('aria-pressed','true')
-        activate(dialog.locator('.previous'))
+        activate(dialog.locator('.previous:not([inert])'))
         at_step('review')
         expect(dialog).to_contain_text(money(8200))
-        activate(dialog.locator('.next'))
+        activate(dialog.locator('.next:not([inert])'))
         at_step('payment')
         record['checks'].append('Review and simulated payment preserve total in both directions')
 
         stage = 'pass'
-        activate(dialog.locator('.next'))
+        activate(dialog.locator('.next:not([inert])'))
         at_step(stage)
         audit(page, dialog, stage, record)
         expect(dialog).to_contain_text('Velvet Hours')
@@ -187,7 +187,7 @@ def exercise(browser, engine, size, lang):
         expect(dialog.locator('.pass-stub b')).to_have_text('Entry + one drink' if lang=='en' else '1ドリンク付き入場券')
         activate(controls.first)
         expect(dialog.locator('.pass-stub b')).to_have_text('General admission' if lang=='en' else '入場券')
-        activate(dialog.locator('.finish'))
+        activate(dialog.locator('.finish:not([inert])'))
         expect(dialog).to_have_count(0)
         expect(review).to_be_visible()
         record['checks'].append('Sample pass, no export, submission or encoded QR surface, return to party')
@@ -195,7 +195,7 @@ def exercise(browser, engine, size, lang):
             stage = 'browser history and refresh'
             activate(review)
             at_step('review')
-            activate(dialog.locator('.next'))
+            activate(dialog.locator('.next:not([inert])'))
             at_step('payment')
             activate(dialog.locator('.methods button').last)
             page.reload()
@@ -214,7 +214,7 @@ def exercise(browser, engine, size, lang):
                 activate(first.last)
             activate(review)
             at_step('review')
-            activate(dialog.locator('.next'))
+            activate(dialog.locator('.next:not([inert])'))
             at_step('payment')
             assert dialog.evaluate('el=>el.getAnimations({subtree:true}).length === 0')
             page.keyboard.press('Escape')
@@ -240,7 +240,7 @@ def main():
     with sync_playwright() as pw:
         for engine in args.engines:
             if engine == 'chrome':
-                browser = pw.chromium.launch(channel='chrome')
+                browser = pw.chromium.launch(channel='chrome',args=['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist'])
             else:
                 executable = Path(pw.webkit.executable_path)
                 if not executable.exists():

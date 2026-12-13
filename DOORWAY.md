@@ -133,3 +133,76 @@ Motion: lanterns light left to right once, 340 ms each, waits shrinking to 420 m
 New facts from propaganda6.tokyo (12 Dec 2026): weekdays calm and Fri/Sat club mood, three minutes on foot from the crossing. "Open now" follows 19:00–5:00 every day because the site names no closing days: the venue must confirm holidays. Cover charge, ID, payment and smoking are not stated there, so the page does not mention them.
 
 Evidence: `qa/clock.py` (7 time boundaries from a New York browser), `qa/house.py`, `qa/check.py`, `qa/party.py`, `qa/contrast.py`, `qa/touch.py`. `qa/home_shots.py` writes captures to `design/house/home/`. Not done: physical phones, a native Japanese copy review.
+
+## Blender lanterns, smooth scroll and liquid glass • 13 Dec 2026 (Claude)
+
+Branch `feat/lantern-3d`. Asked for by Javad: lanterns modelled in Blender that travel in 3D with the scroll, a smooth scroll, liquid glass controls through Glisse, no visible joins between sections, and a hero that lands at once.
+
+| Before | After | Why |
+| --- | --- | --- |
+| Flat SVG lanterns in one section | 11 round lanterns and one tall プロパガンダ lantern, in WebGL through the whole page | One object carries the visitor from the hero to the address |
+| Wine-coloured bands with hard edges | One continuous background of soft glows and grain; photos fade or have rounded corners | The sections no longer look glued together |
+| Own buttons, chips and dialogs | Glisse glass: header, buttons, day picker, search, cards, dialogs | One material for every control |
+| Browser wheel scrolling | Lenis for mouse users only | Touch, keyboard and reduced motion keep native scrolling |
+
+Lanterns: `blender/paint.py` paints the paper (the characters are drawn strokes, no font), `blender/lantern.py` models and bakes with Cycles, `blender/pack.py` writes `preview/assets/lantern/` (about 1.2 MB). `scene.js` hangs them: hero → ring around the reader → one lantern per opening hour → Shot Kings → gather above the address. The gold lanterns still mean ¥500 for everyone, 19:00–21:00.
+
+Rebuild:
+
+    python blender/paint.py
+    blender -b --factory-startup -P blender/lantern.py -- 1500 --still
+    python blender/pack.py
+    npm run build
+
+Speed: in Chromium the bend of the glass halved the frame rate (40 ms a frame at 1440×900, 2x). `smooth.js` sets `data-glisse-refraction="off"` while the page moves and removes it 180 ms after it stops. Do not bring back a blur across the whole header. `python -B qa/perf.py` after the fix, on a 50 Hz RTX 4060 laptop: median 20 ms and p95 under 21 ms for desktop, desktop 2x and a phone viewport with a 4x slower CPU.
+
+Fallbacks: without WebGL, after a lost context or with data saver on, CSS shows Blender stills (`.no3d`). Reduced motion gets the same lanterns standing still. `scene.js` lowers its resolution when frames run slow.
+
+Tests: Glisse keeps short-lived `[inert]` copies of controls, so selectors use `:not([inert])`. Do not await `animation.finished` on scroll-driven animations: it never settles.
+
+Open: physical phones, especially older Android; a native Japanese copy review; the venue questions above.
+
+Evidence (13 Dec 2026): `qa/check.py` 16 runs, `qa/house.py` 16 runs and `qa/party.py` 16 runs with 64 axe scans, all in Chrome and WebKit with 0 failures; `qa/contrast.py` 484 regions, 0 flagged; `qa/touch.py` and `qa/clock.py` pass. After those runs only the height of the lantern string on short phones changed; contrast was run again on that version.
+
+## Real menu and schedule, photo walk and the flying tally • 13 Dec 2026 (Claude)
+
+Source: seven photos from Javad of the menus now in use (printed menu, shooters, whisky, champagne, VIP bottles, shisha) and the bar's schedule for 14–20 December 2026. They replace the website's menu and its ladies' night, which the bar does not run.
+
+| Before | After | Why |
+| --- | --- | --- |
+| Ladies' night every Wednesday | Dated events in `house-data.js` → `events`, a marker on each event day and an "On the calendar" list | The site follows the bar's own schedule. A week without entries shows only the happy hour |
+| Old website menu | 187 drinks in 7 sections with ingredients where the bar prints them | What is served now |
+| Plain photo carousel | `walk3d.js`: seven prints in frames modelled after the bar's studded door, pinned while the reader scrolls past them | The photos belong to the room |
+| Printed 正 marks | `tally3d.js`: 1,113 brush strokes, one per shot, fly in and write the marks in counting order | The scroll counts the record |
+
+Models: `blender -b --factory-startup -P blender/props.py -- 64 --still`, then `python blender/pack.py`. The strokes are one mesh per stroke of 正, instanced, and all their motion is in the vertex shader. Both sections are functions of the scroll position, so they also run backwards. On wide screens the whole record is pinned and the number counts up; on phones only the wall is pinned and the number stays at 1,113. Reduced motion, data saver and browsers without WebGL get the old carousel and the printed marks.
+
+The events became weekly, the ¥500 happy hour ended and the menu got its design in the next section.
+
+Ask the venue: the energy drink price, hidden by glare; which price is right for 1800 Reposado, Patrón Silver and 1800 Añejo, which differ between the shooters board (¥1,200, ¥1,500, ¥1,700) and the printed menu (¥1,300, ¥1,600, ¥1,800); the price of Courvoisier XO (shown as ¥2,000 from the tier above it).
+
+Evidence: `qa/check.py` 16 runs, `qa/house.py` 16 runs, `qa/party.py` 16 runs with 64 axe scans, Chrome and WebKit, 0 failures. `qa/contrast.py` 484 regions, 0 flagged. `qa/touch.py` and `qa/clock.py` pass. `qa/perf.py` now scrolls the whole page: median 20 ms and p95 about 20 ms on a 50 Hz display; with a 4x slower CPU 25 of 792 frames took longer than 33 ms. Not done: a physical phone.
+
+## The menu as a bar counter, weekly events • 13 Dec 2026 (Claude)
+
+Decided by Javad: proposal B for the menu, the events repeat every week, the ¥500 happy hour no longer exists. It is gone from every page; sections above that mention it describe earlier versions.
+
+| Before | After | Why |
+| --- | --- | --- |
+| Dated events and a happy hour | `events` in `house-data.js` is keyed by weekday; the calendar is titled "Every week" | Nothing to update each week. Gold lanterns now mark the hours of that night's event |
+| One long page with all sections | Seven glasses on the counter. Choosing one lights it, pours it and opens its list | 187 drinks, one glass at a time |
+| Bottles and shisha on no page | "For the table": a second scene with a lamp for the bottles and one for the shisha | Other prices, other occasion: 20% service on bottles, ¥3,000 for a shisha |
+| Search within the sections | Search across glasses, bottles and shisha | One field for everything |
+
+How it works: `blender/glasses.py` and `blender/table.py` render every lamp on its own in linear light, the glasses once empty and once full. `blender/pack_menu.py` packs them into `preview/assets/counter/` (0.8 MB) and writes `counter-info.js`. `pour.js` (plain WebGL2, no library) adds the lamps up again, raises the drink inside the silhouette of each glass, and draws the stream, the bubbles, the smoke and the AgX film look. `menu.jsx` is the page.
+
+Rebuild (about 12 minutes on an RTX 4060 laptop):
+
+    blender -b --factory-startup -P blender/glasses.py -- 512 2400
+    blender -b --factory-startup -P blender/table.py -- 320 2000
+    python -B blender/pack_menu.py
+    npm run build
+
+Every glass is a link (`menu/#whisky`, `#table`, `#shisha`), so keyboards, new tabs and links from other pages work. Phones drag the counter; it stops on a glass. Reduced motion: no stream or movement, the drink is simply there. Without WebGL, with data saver or on a machine too slow to draw it (timed before it is shown): the same picture as a still with the chosen glass bright.
+
+Evidence: `qa/check.py` 16 runs, `qa/house.py` 16 runs and `qa/party.py` 16 runs with 64 axe scans, Chrome and WebKit, 0 failures; `qa/contrast.py` now covers the menu, 554 regions, 0 flagged; `qa/touch.py` and `qa/clock.py` pass. Frame times while pouring, on a 50 Hz display: median 20 ms and p95 20 ms on desktop; on a phone viewport with a 4x slower CPU median 20 ms, p95 40 ms. Layout shift 0. Not done: a physical phone, a native Japanese copy review.

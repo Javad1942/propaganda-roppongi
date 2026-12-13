@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowRight, Mail, Minus, Phone, Plus, Search } from 'lucide-react';
-import { Access, Footer, Header, Photo, Verify, useVenue } from './venue';
-import { kings, menu, party } from './house-data';
+import { ArrowRight, Mail, Minus, Phone, Plus } from 'lucide-react';
+import { Glass, Pill, Round } from './ui';
+import { Access, Footer, Header, Photo, Verify, asset, useVenue } from './venue';
+import { kings, party } from './house-data';
+import MenuPage from './menu';
 
 const yen = n => '¥' + n.toLocaleString('en-US');
 const email = 'propaganda@propaganda6.tokyo';
@@ -19,70 +21,6 @@ function PageHead({v, kicker, title, lede, children, className = ''}) {
   </section>;
 }
 
-/* ---------- Menu ---------- */
-
-function MenuPage({v}) {
-  const {t,ja} = v;
-  const [query,setQuery] = useState('');
-  const q = query.trim().toLowerCase();
-  const label = pair => ja ? pair[1] : pair[0];
-  const match = item => !q || item[0].toLowerCase().includes(q) || item[1].toLowerCase().includes(q);
-  const sections = menu.map(s => ({...s, groups: s.groups.map(g => ({...g,
-    tiers: g.tiers?.map(tier => ({...tier, items: tier.items.filter(match)})).filter(tier => tier.items.length),
-    bottles: g.bottles?.filter(match)
-  })).filter(g => g.tiers?.length || g.bottles?.length)})).filter(s => s.groups.length);
-  const found = sections.reduce((sum,s) => sum + s.groups.reduce((n,g) =>
-    n + (g.bottles?.length || 0) + (g.tiers || []).reduce((m,tier) => m + tier.items.length, 0), 0), 0);
-
-  return <>
-    <PageHead v={v} kicker={t('Shot Bar Propaganda · since 1997','ショットバー・プロパガンダ　1997年創業')}
-      title={t(<>The <em>menu</em></>,'ドリンクメニュー')}
-      lede={t('Shots, cocktails, beer, whisky and wine. Happy hour every day until 21:00, when drinks are ¥500.',
-        'ショット、カクテル、ビール、ウイスキー、ワイン。毎日21:00まではハッピーアワーでドリンク500円。')}/>
-    <div className="menu-bar">
-      <div className="shell menu-bar-row">
-        <nav className="chips" aria-label={t('Menu sections','メニューの分類')}>
-          {menu.map(s => <a key={s.id} href={'#' + s.id}>{label([s.en,s.ja])}</a>)}
-        </nav>
-        <label className="search">
-          <Search size={17} aria-hidden="true"/>
-          <span className="sr">{t('Find a drink','ドリンクを探す')}</span>
-          <input type="search" value={query} onChange={e => setQuery(e.target.value)} enterKeyHint="search"
-            placeholder={t('Find a drink','ドリンクを探す')} autoComplete="off" spellCheck={false}/>
-        </label>
-      </div>
-    </div>
-    <p className="sr" role="status" aria-live="polite">{q ? t(found + (found === 1 ? ' drink' : ' drinks') + ' found', found + '件のドリンク') : ''}</p>
-    <div className="shell menu-body">
-      {sections.map(s => <section key={s.id} id={s.id} className="menu-section" aria-labelledby={s.id + '-title'}>
-        <h2 id={s.id + '-title'}>{label([s.en,s.ja])}</h2>
-        <div className="menu-groups">
-          {s.groups.map(g => <div className="menu-group" key={g.en}>
-            <h3>{label([g.en,g.ja])}</h3>
-            {g.tiers?.map(tier => <div className="tier" key={tier.price}>
-              <p className="tier-price">{yen(tier.price)}</p>
-              <ul>{tier.items.map(item => <li key={item[0]}>{label(item)}</li>)}</ul>
-            </div>)}
-            {g.bottles && <ul className="bottles">
-              {g.bottles.map(([en,jp,glass,bottle]) => <li key={en}>
-                <span>{ja ? jp : en}</span>
-                <span className="prices">
-                  {glass && <span>{t('Glass','グラス')} {yen(glass)}</span>}
-                  {bottle && <span>{t('Bottle','ボトル')} {yen(bottle)}</span>}
-                </span>
-              </li>)}
-            </ul>}
-          </div>)}
-        </div>
-      </section>)}
-      {!sections.length && <div className="empty">
-        <p>{t('No drink by that name on the printed menu. Ask at the bar.','メニューに該当するドリンクがありません。お気軽にスタッフにお尋ねください。')}</p>
-        <button type="button" className="line-link" onClick={() => setQuery('')}>{t('Show the whole menu','すべて表示')}</button>
-      </div>}
-    </div>
-  </>;
-}
-
 /* ---------- Private parties ---------- */
 
 function Stepper({label, value, set, min, max, unit, v}) {
@@ -90,11 +28,11 @@ function Stepper({label, value, set, min, max, unit, v}) {
   return <div className="stepper" role="group" aria-label={label}>
     <span className="stepper-label">{label}</span>
     <div className="stepper-row">
-      <button type="button" className="circle" disabled={value <= min} onClick={() => set(value - 1)}
-        aria-label={t('Fewer: ','減らす：') + label}><Minus/></button>
+      <Round disabled={value <= min} onClick={() => set(value - 1)}
+        aria-label={t('Fewer: ','減らす：') + label}><Minus/></Round>
       <output aria-live="polite">{value}<small>{unit}</small></output>
-      <button type="button" className="circle" disabled={value >= max} onClick={() => set(value + 1)}
-        aria-label={t('More: ','増やす：') + label}><Plus/></button>
+      <Round disabled={value >= max} onClick={() => set(value + 1)}
+        aria-label={t('More: ','増やす：') + label}><Plus/></Round>
     </div>
   </div>;
 }
@@ -133,7 +71,7 @@ function PartiesPage({v}) {
     </PageHead>
 
     <section className="shell plan" aria-labelledby="plan-title">
-      <div className="plan-card">
+      <Glass variant="regular" className="plan-card">
         <p className="kicker">{t('The plan','プラン')}</p>
         <h2 id="plan-title">{t(<>Two hours, <em>free flow</em></>,'2時間飲み放題')}</h2>
         <dl className="plan-prices">
@@ -145,7 +83,7 @@ function PartiesPage({v}) {
           <li>{t('Extend by the hour: ' + yen(party.extension) + ' per person','延長は1時間につきお一人様' + yen(party.extension))}</li>
           <li>{t(`Up to ${party.standing} standing or ${party.seated} seated`,`立食${party.standing}名・着席${party.seated}名まで`)}</li>
         </ul>
-      </div>
+      </Glass>
       <div className="occasions">
         <h2 id="occasions-title" className="small-title">{t('Made for','こんな集まりに')}</h2>
         <ul aria-labelledby="occasions-title">{occasions.map(o => <li key={o}>{o}</li>)}</ul>
@@ -160,7 +98,7 @@ function PartiesPage({v}) {
         <p>{t('Set your group and length. The bar confirms the final price when you book.',
           '人数と時間を選ぶと目安が分かります。正式な金額はご予約時にお店が確認します。')}</p>
       </div>
-      <div className="estimate-card">
+      <Glass variant="regular" className="estimate-card">
         <div className="steppers">
           <Stepper v={v} label={t('Men','男性')} value={men} set={setMen} min={0} max={party.standing} unit={t('','名')}/>
           <Stepper v={v} label={t('Women','女性')} value={women} set={setWomen} min={0} max={party.standing} unit={t('','名')}/>
@@ -177,12 +115,12 @@ function PartiesPage({v}) {
         {!short && !crowded && guests > party.seated && <p className="estimate-note">{t(`Over ${party.seated} guests, most of the room will be standing.`,
           `${party.seated}名様を超える場合は立食が中心になります。`)}</p>}
         <div className="actions">
-          <a className="primary" href={mailto}><Mail size={18}/>{t('Email the bar','メールで問い合わせる')}</a>
-          <a className="line-link" href="tel:+81334230988"><Phone size={17}/>03-3423-0988</a>
+          <Pill filled href={mailto}><Mail size={18}/>{t('Email the bar','メールで問い合わせる')}</Pill>
+          <Pill href="tel:+81334230988"><Phone size={17}/>03-3423-0988</Pill>
         </div>
         <p className="estimate-note">{t('Opens your own email app with these details filled in. Nothing is sent from this page.',
           'お使いのメールアプリが開き、内容が入力されます。このページから送信されることはありません。')}</p>
-      </div>
+      </Glass>
     </section>
   </>;
 }
@@ -200,10 +138,10 @@ function RankingPage({v}) {
       title={t(<>Shot <em>Kings</em></>,<>ショット<br/>キング</>)}
       lede={t('Every year the bar counted who drank the most shots. These are the winners, from the bar’s own archive.',
         '1年間で最も多くショットを飲んだお客様を、お店が毎年記録してきました。歴代の王者たちです。')}>
-      <div className="record" aria-label={t('All-time record','歴代記録')}>
+      <Glass variant="regular" className="record">
         <span className="record-number">{record.toLocaleString('en-US')}</span>
         <span>{t(`shots in one year · ${champion[1]}, ${champion[0]}`,`杯（1年間）· ${champion[1]}、${champion[0]}年`)}</span>
-      </div>
+      </Glass>
     </PageHead>
     <section className="shell kings" aria-labelledby="kings-list-title">
       <h2 id="kings-list-title" className="sr">{t('Winners by year','年度別の王者')}</h2>
@@ -217,7 +155,7 @@ function RankingPage({v}) {
       </ol>
       <div className="kings-foot">
         <p>{t(`${total.toLocaleString('en-US')} shots between eight champions.`,`8人の王者で合計${total.toLocaleString('en-US')}杯。`)}</p>
-        <a className="line-link" href={link('menu', '#shots')}>{t('See the shots menu','ショットメニューを見る')}<ArrowRight/></a>
+        <Pill href={link('menu', '#shots')}>{t('See the shots menu','ショットメニューを見る')}<ArrowRight/></Pill>
       </div>
     </section>
   </>;

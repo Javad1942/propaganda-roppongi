@@ -1,7 +1,9 @@
 /* The photo and ticket column share a baseline on large displays. */
 .party { padding-block:var(--mast) 0 }
-.party-layout { display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);max-width:1920px;margin:auto;border-bottom:1px solid var(--rule) }
-.print { min-height:clamp(585px,calc(93svh - var(--mast)),850px);display:flex;flex-direction:column;justify-content:space-between;gap:62px;padding:26px var(--edge) clamp(38px,5vw,88px);background:#360c0d }
+.party-layout { display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);max-width:1920px;margin:auto }
+.print { min-height:clamp(585px,calc(93svh - var(--mast)),850px);display:flex;flex-direction:column;justify-content:space-between;gap:62px;padding:26px var(--edge) clamp(38px,5vw,88px) }
+/* The photograph thins out into the page on the sides that meet it. */
+.print>img,.print::before { mask-image:linear-gradient(90deg,#000 74%,transparent),linear-gradient(#000 72%,transparent);mask-composite:intersect }
 .print>img { object-position:60% center }
 .print::before { background:linear-gradient(0deg,#100909fc 0%,#160607bc 31%,#19040416 70%,#120402ad 100%),linear-gradient(90deg,#17060766,transparent 96%) }
 .poster-meta,.event-location,.people,.stepper,.basket,.subtotal,.line-item,.event-strip,.sub-action,.progress,.methods button,.pass-top,.pass-stub,.pass-controls {
@@ -29,8 +31,6 @@
 .type-info small { color:var(--amber) }
 .stepper { gap:6px }
 .stepper output { min-width:32px;text-align:center;font-size:20px;font-variant-numeric:tabular-nums }
-.stepper .circle { width:46px;height:46px }
-.stepper .circle svg { width:18px }
 .basket { gap:24px;flex-wrap:wrap }
 .subtotal { font-size:15px;line-height:1.3 }
 .basket .subtotal { flex-direction:column;align-items:start;gap:4px }
@@ -43,11 +43,11 @@
 .party+.access { padding-top:clamp(54px,7vw,98px) }
 
 /* One native modal holds the entire rehearsal, including Back and Escape. */
-.checkout { background:#1e1715;max-height:min(92dvh,900px);overscroll-behavior:contain;width:min(94vw,460px);border-color:#ffffff30 }
+.checkout { width:min(94vw,460px) }
+.checkout .dialog-body { max-height:min(92dvh,900px) }
 .checkout::backdrop { background:#090605bd }
 .checkout .dialog-head { margin:18px 0 6px }
 .checkout .dialog-head h2 { font-size:clamp(37px,7vw,46px) }
-.checkout .circle { width:44px;height:44px }
 .checkout #demo-note { font-size:14px;line-height:1.55;text-wrap:pretty }
 .progress { gap:6px }
 .progress span { flex:1;background:#ffffff38;height:2px;border-radius:3px }
@@ -62,12 +62,14 @@
 .line-item span { font-variant-numeric:tabular-nums }
 .line-item small,.subtotal small { margin-top:3px;font-size:13px }
 .checkout .subtotal { padding-top:20px }
-.checkout .primary { display:flex;width:100%;margin-top:24px;min-height:52px }
-.sub-action { justify-content:center;gap:9px;font-size:15px;min-height:44px;margin:9px auto -6px }
+.checkout .primary { display:flex;width:100%;margin-top:24px }
+.sub-action.sub-action { display:flex;margin:16px auto 0 }
 .methods { display:grid;gap:10px;margin-top:20px;padding-bottom:20px;border-bottom:1px solid var(--rule) }
-.methods button { gap:13px;min-height:60px;padding:13px 16px;border:1px solid #ffffff3d;border-radius:12px }
+.methods button { border-radius:20px;text-align:start }
+.method-face { width:100%;display:flex;align-items:center;gap:13px;min-height:60px;padding:13px 18px;border-radius:20px }
 .methods button span { width:19px;height:19px;border-radius:50%;border:1px solid var(--muted);margin-left:auto;display:grid;place-items:center }
-.methods button[aria-pressed="true"] { color:var(--amber);background:#f6c3670d;border-color:var(--amber) }
+.methods button[aria-pressed="true"] { color:var(--amber) }
+.methods button[aria-pressed="true"] .method-face { --lg-glass:#f6c3672e }
 .methods button[aria-pressed="true"] span { background:var(--amber);color:var(--ink);border-color:var(--amber) }
 .methods button svg { stroke-width:1.9 }
 .checkout .sim-info { color:var(--muted);font-size:15px;line-height:1.6 }
@@ -78,7 +80,7 @@
 .pass-top strong { font-size:clamp(32px,7.9vw,42px);margin-top:8px }
 .pass-card small { display:block;font-size:12px }
 .pass-stub { position:relative;border-top:1px dashed #5e352794 }
-.pass-stub::before,.pass-stub::after { content:"";position:absolute;top:-10px;width:20px;height:20px;background:#1e1715;border-radius:100% }
+.pass-stub::before,.pass-stub::after { content:"";position:absolute;top:-10px;width:20px;height:20px;background:#231613;border-radius:100% }
 .pass-stub::before { left:-10px }
 .pass-stub::after { right:-10px }
 .pass-stub b { display:block;margin-top:4px;font-size:17px }
@@ -90,12 +92,13 @@
   .print { padding-inline:4.2vw }
   #tickets { padding-inline:3.8vw }
   .basket { gap:14px }
-  .review { gap:12px;padding-inline:16px;font-size:15px }
+  .review .pill-face { gap:12px;padding-inline:16px;font-size:15px }
   .stepper { gap:2px }
   .stepper output { min-width:27px }
 }
 @media(max-width:800px) {
   .party-layout { display:block }
+  .print>img,.print::before { mask-image:linear-gradient(#000 70%,transparent) }
   .print { min-height:clamp(345px,43svh,450px);padding:10px var(--edge) 26px;gap:34px }
   .print::before { background:linear-gradient(0deg,#100d0c 0%,#120504b8 34%,#15050636 70%,#160606ad 83%,#130505d9 100%),linear-gradient(90deg,#1a050540,transparent) }
   .print>img { object-position:56% 45% }
@@ -110,19 +113,18 @@
   .people { min-height:86px;padding-block:15px }
   .stepper { gap:3px }
   .stepper output { min-width:28px;font-size:18px }
-  .stepper .circle { width:44px;height:44px }
   .basket { gap:14px }
   .basket .subtotal>div { font-size:13px }
   .basket .order-total { font-size:24px }
-  .review { font-size:15px;gap:12px;padding-inline:16px }
+  .review .pill-face { font-size:15px;gap:10px;padding-inline:14px }
   #tickets .selection-help:not(.note) { margin-top:14px;min-height:1.5em }
   .type-info { font-size:17px }
   :lang(ja) .type-info { font-size:16px }
   .type-info small { font-size:14px;margin-top:3px }
 }
 @media(max-width:600px) {
-  .checkout { width:100%;max-width:100%;margin:auto 0 0;max-height:94dvh;border-radius:23px 23px 0 0;border-bottom:0 }
-  .checkout .dialog-body { padding:22px var(--edge) calc(22px + env(safe-area-inset-bottom)) }
+  .checkout { width:100%;max-width:100%;margin:auto 0 0;border-radius:30px 30px 0 0 }
+  .checkout .dialog-body { max-height:94dvh; padding:22px var(--edge) calc(22px + env(safe-area-inset-bottom)) }
   .checkout .dialog-head { margin-top:15px }
   .poster-meta .back { font-size:14px }
   .poster-meta small { font-size:12px }
@@ -144,14 +146,14 @@
   .basket { gap:10px }
   .type-info { font-size:15px }
   .basket .subtotal>div { font-size:12px }
-  .review { font-size:14px;gap:6px;padding-inline:12px }
+  .review .pill-face { font-size:14px;gap:6px;padding-inline:11px }
   .stepper { gap:0 }
   .stepper output { min-width:23px }
   .checkout .dialog-body { padding-top:14px }
   .checkout .dialog-head { margin-top:8px }
   .checkout .dialog-head h2 { font-size:34px }
   .checkout [data-step] { margin-top:14px }
-  .checkout .primary { min-height:47px;margin-top:14px }
+  .checkout .primary { margin-top:14px }
   .checkout .subtotal { padding-top:13px }
   .review-lines { padding-block:6px }
   .line-item { font-size:15px;padding-block:7px }

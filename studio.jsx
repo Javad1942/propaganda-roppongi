@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react';
+import { Pill, Round } from './ui';
 import { Access, Footer, Header, Photo, Sample, useVenue } from './venue';
 
 import Party from './party';
@@ -24,14 +25,14 @@ function StudioHome({v}) {
           <h1>{t('Event studio','イベントスタジオ')}</h1>
           <p className="note">{v.disclosure}</p>
           <div className="actions">
-            <a className="primary" href="#schedule">{t('Sample schedule','日程のサンプル')}<ArrowDown size={18}/></a>
-            <a className="line-link" href="#access">{t('Find us','アクセス')}<ArrowDown/></a>
+            <Pill filled href="#schedule">{t('Sample schedule','日程のサンプル')}<ArrowDown size={18}/></Pill>
+            <Pill href="#access">{t('Find us','アクセス')}<ArrowDown/></Pill>
           </div>
         </div>
         <div className="roll-controls">
-          <button className="circle" aria-label={t('Previous photo','前の写真')} onClick={() => setIndex((index+scenes.length-1)%scenes.length)}><ArrowLeft/></button>
+          <Round aria-label={t('Previous photo','前の写真')} onClick={() => setIndex((index+scenes.length-1)%scenes.length)}><ArrowLeft/></Round>
           <output aria-live="polite">0{index+1} / 03<span className="sr">{current[ja?2:1]}</span></output>
-          <button className="circle" aria-label={t('Next photo','次の写真')} onClick={() => setIndex((index+1)%scenes.length)}><ArrowRight/></button>
+          <Round aria-label={t('Next photo','次の写真')} onClick={() => setIndex((index+1)%scenes.length)}><ArrowRight/></Round>
         </div>
       </div>
     </section>

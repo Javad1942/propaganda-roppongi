@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronLeft, ChevronRight, CreditCard, MapPin, Minus, Plus, Ticket, Wallet, X } from 'lucide-react';
+import { Button, Glass, Pill, Round } from './ui';
 import { Photo, asset, maps } from './venue';
 
 const limit = 8;
@@ -85,19 +86,19 @@ function Selection({v,order,reviewRef}) {
           <small>{yen(price)} {t('each','／枚')}</small>
         </div>
         <div className="stepper" role="group" aria-label={t(...name)}>
-          <button className="circle" aria-label={t('Remove one '+name[0].toLowerCase()+' ticket',name[1]+'を1枚減らす')}
-            disabled={order.amounts[i]===0} onClick={()=>order.adjust(i,-1)}><Minus/></button>
+          <Round aria-label={t('Remove one '+name[0].toLowerCase()+' ticket',name[1]+'を1枚減らす')}
+            disabled={order.amounts[i]===0} onClick={()=>order.adjust(i,-1)}><Minus/></Round>
           <output aria-label={t(name[0]+' quantity',name[1]+'の枚数')}>{order.amounts[i]}</output>
-          <button className="circle" aria-label={t('Add one '+name[0].toLowerCase()+' ticket',name[1]+'を1枚増やす')}
-            disabled={count>=limit} onClick={()=>order.adjust(i,1)}><Plus/></button>
+          <Round aria-label={t('Add one '+name[0].toLowerCase()+' ticket',name[1]+'を1枚増やす')}
+            disabled={count>=limit} onClick={()=>order.adjust(i,1)}><Plus/></Round>
         </div>
       </div>)}
     </div>
     <div className="basket">
       <Price v={v} amounts={order.amounts}/>
-      <button ref={reviewRef} className="primary review" aria-haspopup="dialog" disabled={!count} onClick={order.advance}>
+      <Pill filled ref={reviewRef} className="review" aria-haspopup="dialog" disabled={!count} onClick={order.advance}>
         {count?t('Review selection','選択内容を確認'):t('Choose a ticket','チケットを選択')}<ArrowRight size={19}/>
-      </button>
+      </Pill>
     </div>
     <p className="selection-help" role="status">{!count?t('Add a ticket to continue.','チケットを1枚以上選んでください。'):
       count===limit?t('8 selected. Remove one to change types.','上限の8枚です。種類を変えるには枚数を減らしてください。'):
@@ -120,8 +121,8 @@ function Review({v,order}) {
         </div>)}
     </div>
     <Price amounts={order.amounts} v={v}/>
-    <button className="primary next" onClick={order.advance}>{t('Preview payment','決済画面を見る')}<ArrowRight size={18}/></button>
-    <button className="sub-action edit" onClick={order.close}><ArrowLeft size={16}/>{t('Edit tickets','チケットを変更')}</button>
+    <Pill filled className="next" onClick={order.advance}>{t('Preview payment','決済画面を見る')}<ArrowRight size={18}/></Pill>
+    <Button size="lg" className="sub-action edit" icon={<ArrowLeft/>} onClick={order.close}>{t('Edit tickets','チケットを変更')}</Button>
   </>;
 }
 
@@ -132,13 +133,13 @@ function Payment({v,order}) {
       'デモ用の支払い方法を選んでください。カード情報の入力や実際の決済はありません。')}</p>
     <div className="methods" role="group" aria-label={t('Simulated payment methods','デモ用の支払い方法')}>
       {[[CreditCard,t('Demo card','デモカード')],[Wallet,t('Demo wallet','デモウォレット')]].map(([Icon,label],i)=>
-        <button key={i} onClick={()=>order.pick(i)} aria-pressed={order.method===i}>
+        <button key={i} onClick={()=>order.pick(i)} aria-pressed={order.method===i}><Glass interactive className="method-face">
           <Icon size={22}/>{label}<span>{order.method===i && <Check size={14}/>}</span>
-        </button>)}
+        </Glass></button>)}
     </div>
     <Price v={v} amounts={order.amounts}/>
-    <button className="primary next" onClick={order.advance}>{t('Simulate payment','決済をシミュレーション')}<ArrowRight size={18}/></button>
-    <button className="sub-action previous" onClick={order.back}><ArrowLeft size={16}/>{t('Back to review','確認画面に戻る')}</button>
+    <Pill filled className="next" onClick={order.advance}>{t('Simulate payment','決済をシミュレーション')}<ArrowRight size={18}/></Pill>
+    <Button size="lg" className="sub-action previous" icon={<ArrowLeft/>} onClick={order.back}>{t('Back to review','確認画面に戻る')}</Button>
   </>;
 }
 
@@ -161,12 +162,12 @@ function Pass({v,order}) {
       <div className="void">{t('Not valid for entry','入場には使えません')}</div>
     </div>
     {count>1 && <div className="pass-controls">
-      <button className="circle" aria-label={t('Previous sample','前のサンプル')} disabled={!index} onClick={()=>setIndex(index-1)}><ChevronLeft/></button>
+      <Round aria-label={t('Previous sample','前のサンプル')} disabled={!index} onClick={()=>setIndex(index-1)}><ChevronLeft/></Round>
       <span>{t('Ticket '+(index+1)+' of '+count,(index+1)+'枚目 / 全'+count+'枚')}</span>
-      <button className="circle" aria-label={t('Next sample','次のサンプル')} disabled={index===count-1} onClick={()=>setIndex(index+1)}><ChevronRight/></button>
+      <Round aria-label={t('Next sample','次のサンプル')} disabled={index===count-1} onClick={()=>setIndex(index+1)}><ChevronRight/></Round>
     </div>}
     <p className="sim-info">{t('Simulation complete. No charge was made and no tickets were issued.','シミュレーションが完了しました。決済も発券も行われていません。')}</p>
-    <button className="primary finish" onClick={order.close}>{t('Back to the party','イベントに戻る')}<Check size={18}/></button>
+    <Pill filled className="finish" onClick={order.close}>{t('Back to the party','イベントに戻る')}<Check size={18}/></Pill>
   </>;
 }
 
@@ -189,17 +190,18 @@ function Checkout({v,order,reviewRef}) {
     };
   },[reviewRef]);
   useLayoutEffect(()=>{
-    ref.current.scrollTop=0;
+    ref.current.querySelector('.dialog-body').scrollTop=0;
     ref.current.querySelector('.close').focus({preventScroll:true});
   },[step]);
   return <dialog className={'checkout'+(order.keyboard?' instant':'')} ref={ref} aria-labelledby="review-title" aria-describedby="demo-note"
       onCancel={e=>{e.preventDefault();order.close();}}
       onClick={e=>{if(e.target===ref.current)order.close();}}>
+    <Glass variant="regular" className="dialog-glass" aria-hidden="true"/>
     <div className="dialog-body">
       <div className="progress" aria-hidden="true">{steps.map((name,i)=><span key={name} className={i<order.depth?'done':''}/>)}</div>
       <div className="dialog-head">
         <h2 id="review-title" aria-live="polite">{title}</h2>
-        <button className="circle close" aria-label={t('Close preview','プレビューを閉じる')} onClick={order.close}><X/></button>
+        <Round className="close" aria-label={t('Close preview','プレビューを閉じる')} onClick={order.close}><X/></Round>
       </div>
       <p className="note" id="demo-note">{v.disclosure}</p>
       <div key={step} data-step={step}>

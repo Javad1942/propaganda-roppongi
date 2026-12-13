@@ -5,7 +5,7 @@ out = Path('design/doorway/after')
 out.mkdir(parents=True,exist_ok=True)
 base='http://127.0.0.1:48188/propaganda-roppongi/'
 with sync_playwright() as pw:
- b=pw.chromium.launch(channel='chrome')
+ b=pw.chromium.launch(channel='chrome',args=['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist'])
  for w,h in [(390,844),(1440,900),(320,568),(768,1024)]:
   ctx=b.new_context(viewport={'width':w,'height':h},is_mobile=w<600,has_touch=w<800)
   p=ctx.new_page()

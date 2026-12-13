@@ -11,13 +11,14 @@ from playwright.sync_api import sync_playwright
 
 
 VIEWPORTS = [(320, 568), (390, 844), (768, 1024), (1440, 900)]
-COMMON = [".mast nav a", ".language", ".menu-toggle"]
+COMMON = [".mast nav a", ".language:not([inert])", ".menu-toggle:not([inert])"]
 TARGETS = {
+    "menu": [".counter-title h1", ".counter-title p", ".glass-track span", ".to-table", ".table-copy h2"],
     "counter": [".place", ".hero h1", ".deck", ".hero .primary", ".hero .line-link",
                 ".hero-foot a", ".hero-foot small"],
     "studio": [".studio-body small", ".studio-body h1", ".studio-body .note",
                ".studio-body .primary", ".studio-body .line-link", ".studio-body output",
-               ".studio-body .circle"],
+               ".studio-body .circle:not([inert])"],
     "party": [".poster-meta a", ".poster-meta small", ".print-copy small", ".print-copy h1", ".event-location", ".print-copy p"],
 }
 
@@ -35,6 +36,7 @@ def measure(page, route):
     regions = page.evaluate(r"""selectors => selectors.flatMap(selector =>
       Array.from(document.querySelectorAll(selector), (el, i) => {
         const {left,top,right,bottom} = el.getBoundingClientRect();
+        if (right <= 0 || left >= innerWidth || top >= innerHeight) return {right:0, left:0};
         const style = getComputedStyle(el);
         const color = style.color.match(/\d+/g).slice(0,3).map(Number);
         const large = parseFloat(style.fontSize) >= 24;
@@ -82,14 +84,14 @@ def run(browser, url, width, height, lang):
     page = browser.new_page(viewport={"width": width, "height": height},
                             is_mobile=width < 600, has_touch=width < 800, reduced_motion="reduce")
     for route in TARGETS:
-        path = "counter" if route == "counter" else "studio"
+        path = route if route in ("counter", "menu") else "studio"
         suffix = "#party" if route == "party" else ""
         page.goto(f"{url}/{path}/?lang={lang}{suffix}")
         page.evaluate("document.fonts.ready")
         for slide in range(3 if route == "studio" else 1):
             if slide:
-                page.locator(".studio-body .circle").last.click()
-            page.locator(".panorama img, .studio-intro > img, .print > img").evaluate("img => img.decode()")
+                page.locator(".studio-body .circle:not([inert])").last.click()
+            page.locator(".panorama img, .studio-intro > img, .print > img").evaluate("img => img.decode()") if route != "menu" else page.wait_for_selector(".scene-lit") and page.wait_for_timeout(1500)
             page.evaluate("window.scrollTo(0, 0)")
             key = f"{width}-{lang}-{route}-{slide + 1}"
             yield key, measure(page, route)
@@ -112,7 +114,7 @@ if __name__ == "__main__":
     output.parent.mkdir(exist_ok=True, parents=True)
     screens = {}
     with sync_playwright() as pw:
-        chrome = pw.chromium.launch(channel="chrome")
+        chrome = pw.chromium.launch(channel="chrome",args=["--use-angle=d3d11","--enable-gpu","--ignore-gpu-blocklist"])
         for w, h in VIEWPORTS:
             for language in ("en", "ja"):
                 for state, readings in run(chrome, base, w, h, language):

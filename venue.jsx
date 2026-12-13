@@ -1,4 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Button, Glass, Pill, Round } from './ui';
+import { isGliding, startSmooth } from './smooth';
 import { ArrowUp, ArrowUpRight, CarTaxiFront, Copy, Globe2, Menu, X } from 'lucide-react';
 
 export const asset = name => '../assets/' + name;
@@ -47,6 +49,7 @@ export function useVenue(page = 'counter') {
     history.replaceState(history.state, '', url);
     try { localStorage.setItem(languageKey, lang); } catch {}
   }, [lang, hash]);
+  useEffect(startSmooth, []);
   useLayoutEffect(() => {
     document.title = [
       sample && notice, party && 'Velvet Hours',
@@ -73,7 +76,7 @@ export function useVenue(page = 'counter') {
     // Native fragments may resolve before the React tree exists, especially on a cold deep link.
     const aliases = studio ? { '#visit':'access' } : house ? { '#access':'visit' } : { '#access':'visit', '#schedule':'party', '#tickets':'party' };
     const id = aliases[hash] || hash.slice(1);
-    if (id) document.getElementById(id)?.scrollIntoView({ block:'start' });
+    if (id && !isGliding()) document.getElementById(id)?.scrollIntoView({ block:'start' });
   }, [hash, studio]);
   return {ja, t, lang, preview, notice, disclosure, entry, party, hash, link, studio, house, page, switchLanguage:() => setJa(!ja)};
 }
@@ -93,10 +96,11 @@ export function Modal({title, id, close, children, keyboard, t}) {
   }, []);
   return <dialog ref={ref} className={keyboard ? 'instant' : ''} aria-labelledby={id}
     onCancel={e => { e.preventDefault(); close(); }} onClick={e => { if (e.target === ref.current) close(); }}>
+    <Glass variant="regular" className="dialog-glass" aria-hidden="true"/>
     <div className="dialog-body">
       <div className="dialog-head">
         <h2 id={id}>{title}</h2>
-        <button type="button" autoFocus className="circle" aria-label={t('Close','閉じる')} onClick={close}><X/></button>
+        <Round autoFocus aria-label={t('Close','閉じる')} onClick={close}><X/></Round>
       </div>
       {children}
     </div>
@@ -137,16 +141,16 @@ export function Header({v}) {
   const navName = t('Main navigation','メインナビゲーション');
   return <>
     <a className="skip" href="#content">{t('Skip to content','本文へ移動')}</a>
-    <header className={'mast' + (solid || v.house || (studio && v.party) ? ' solid' : '')}>
+    <header className={'mast' + (solid || (v.house && v.page !== 'menu') || (studio && v.party) ? ' solid' : '')}>
       <div className="shell mast-row">
         <Wordmark v={v}/>
-        <nav aria-label={navName}>{links}</nav>
+        <nav aria-label={navName}><Glass className="nav-glass">{links}</Glass></nav>
         <div className="utilities">
-          <button className="language" aria-label={t('日本語 — Switch to Japanese','EN — 英語に切り替える')} onClick={v.switchLanguage}>
-            <Globe2 size={17}/><span lang={t('ja','en')}>{t('日本語','EN')}</span>
-          </button>
-          <button className="menu-toggle" aria-label={t('Open menu','メニューを開く')} aria-haspopup="dialog"
-            onClick={e => setMenu({keyboard:e.detail === 0})}><Menu/></button>
+          <Button size="lg" className="language" icon={<Globe2/>} onClick={v.switchLanguage}>
+            <span lang={t('ja','en')}>{t('日本語','EN')}</span><span className="sr"> {t('Switch to Japanese','英語に切り替える')}</span>
+          </Button>
+          <Button size="lg" className="menu-toggle" icon={<Menu/>} aria-label={t('Open menu','メニューを開く')} aria-haspopup="dialog"
+            onClick={e => setMenu({keyboard:e.detail === 0})}/>
         </div>
       </div>
     </header>
@@ -158,9 +162,9 @@ export function Header({v}) {
 }
 
 export function Directions({v}) {
-  return <a className="primary" href={maps} target="_blank" rel="noreferrer">
+  return <Pill filled href={maps} target="_blank" rel="noreferrer">
     {v.t('Get directions','地図で見る')}<ArrowUpRight size={20}/>
-  </a>;
+  </Pill>;
 }
 
 export function Contact({v}) {
@@ -195,7 +199,7 @@ export function Access({v}) {
   }
   return <section className="access shell" id={v.studio ? 'access' : 'visit'} aria-labelledby="access-title">
     <div className="access-copy">
-      <h2 id="access-title">{t('Find the bar','アクセス')}</h2>
+      <h2 id="access-title" className="rise">{t('Find the bar','アクセス')}</h2>
       <address ref={ref}>
         {t('Yua Roppongi Building 2F','東京都港区六本木3-14-9')}<br/>
         {t('3-14-9 Roppongi, Minato-ku, Tokyo','ユア六本木 2F')}
@@ -206,8 +210,8 @@ export function Access({v}) {
         <li>{t('Look for FamilyMart on your left. We’re on the second floor, right above it.','左手にファミリーマートのあるビルが目印。その2階です。')}</li>
       </ol>
       <div className="actions"><Directions v={v}/>
-        <button className="copy" onClick={copy}><Copy size={16}/>{t('Copy address','住所をコピー')}</button>
-        {!v.ja && <button className="taxi" aria-haspopup="dialog" onClick={e => setTaxi({keyboard:e.detail === 0})}><CarTaxiFront size={18}/>Show a taxi driver</button>}
+        <Button size="lg" className="copy" icon={<Copy/>} onClick={copy}>{t('Copy address','住所をコピー')}</Button>
+        {!v.ja && <Button size="lg" className="taxi" icon={<CarTaxiFront/>} aria-haspopup="dialog" onClick={e => setTaxi({keyboard:e.detail === 0})}>Show a taxi driver</Button>}
       </div>
       <span className="copy-status" role="status">{status === 'copied' ? t('Address copied','住所をコピーしました') :
         status === 'selected' ? t('Address selected. Use Copy on your device.','住所を選択しました。端末のコピー機能をお使いください。') : ''}</span>
@@ -221,7 +225,7 @@ export function Access({v}) {
         <small>It says: “Please take me here”, with the address, the FamilyMart on the ground floor and our phone number.</small>
       </Modal>}
     </div>
-    <div className="access-photo">
+    <div className="access-photo drift">
       <Photo file="store_photo1.jpg" loading="lazy" alt={t('Propaganda’s wooden sign','プロパガンダの木製看板')} fallback={t('Sign photo unavailable','看板の写真を表示できません')}/>
     </div>
   </section>;
@@ -230,21 +234,21 @@ export function Access({v}) {
 export function Sample({v}) {
   const {studio,t} = v;
   return <section className="sample" id={studio?'schedule':'party'} aria-labelledby="sample-title">
-    <div className="shell sample-row">
+    <Glass variant="regular" className="shell sample-row">
       <img className="seal" src={asset('bar-seal.jpg')} loading="lazy" alt="" width="1254" height="1254" onError={e=>e.target.hidden=true}/>
       <div>
         <p className="note">{v.disclosure}</p>
         <h2 id="sample-title">Velvet Hours</h2>
       </div>
-      <a className="line-link" href={studio ? '#party' : v.link('studio','#party')}>{v.entry}<ArrowUpRight/></a>
-    </div>
+      <Pill href={studio ? '#party' : v.link('studio','#party')}>{v.entry}<ArrowUpRight/></Pill>
+    </Glass>
   </section>;
 }
 
 // Facts republished from the current venue site carry this label until the bar confirms them.
 export function Verify({v, className = ''}) {
-  return <p className={'verify ' + className}>{v.t('From the bar’s current website. Hours and prices await the venue’s confirmation.',
-    '現在の公式サイトの情報です。営業時間・料金は店舗の確認待ちです。')}</p>;
+  return <p className={'verify ' + className}>{v.t('From the bar’s menus, December schedule and website. The venue still has to confirm hours and prices.',
+    '店内メニュー、12月の予定表、公式サイトの情報です。営業時間・料金は店舗の確認待ちです。')}</p>;
 }
 
 export function Footer({v}) {

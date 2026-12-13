@@ -62,12 +62,21 @@ def check(browser, base, lang, motion):
         expect(slides.nth(1)).to_have_attribute("aria-hidden", "false")
         expect(label).not_to_have_text(before)
         expect(slides.nth(1)).to_be_in_viewport(ratio=0.90)
-        assert abs(page.evaluate("scrollY") - top) < 8, "Horizontal swipe moved the page"
+        walk = page.locator("#gallery.walk").count() == 1
+        page.wait_for_timeout(1300)
+        moved = page.evaluate("scrollY") - top
+        if walk:  # the photo walk is tied to the scroll, so a swipe glides the page by exactly one print
+            step = page.evaluate("(() => { const s = document.querySelector('#gallery'); return (s.offsetHeight - s.firstElementChild.offsetHeight) / 6; })()")
+            top = page.evaluate("document.querySelector('#gallery').getBoundingClientRect().top + scrollY") + step
+            assert abs(page.evaluate("scrollY") - top) < 4, f"Swipe did not land on the next print: {moved}"
+        else:
+            assert abs(moved) < 8, "Horizontal swipe moved the page"
         # Begin the vertical drag inside the same photo and let the browser scroll.
         start = y + box["height"] * 0.25
         swipe(page, session, (x, start), (x, max(40, start - 210)))
         page.wait_for_function("topY => scrollY > topY + 80", arg=top, timeout=3000)
-        expect(slides.nth(1)).to_have_attribute("aria-hidden", "false")
+        if not walk:
+            expect(slides.nth(1)).to_have_attribute("aria-hidden", "false")
         assert not errors, errors
         return {"language": lang, "motion": motion, "slide": "1 → 2",
                 "verticalScrollPx": round(page.evaluate("scrollY") - top), "errors": errors}
@@ -82,7 +91,7 @@ if __name__ == "__main__":
     if base.hostname not in ("localhost", "127.0.0.1", "::1") or base.scheme not in ("http", "https"):
         parser.error("Provide a loopback HTTP(S) preview root")
     with sync_playwright() as pw:
-        chrome = pw.chromium.launch(channel="chrome")
+        chrome = pw.chromium.launch(channel="chrome",args=["--use-angle=d3d11","--enable-gpu","--ignore-gpu-blocklist"])
         for language in ("en", "ja"):
             for preference in ("no-preference", "reduce"):
                 print(json.dumps(check(chrome, base, language, preference)), flush=True)

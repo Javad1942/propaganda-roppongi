@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 OUT=Path('design/doorway/after')
 OUT.mkdir(exist_ok=True,parents=True)
 with sync_playwright() as pw:
-    b=pw.chromium.launch(channel='chrome')
+    b=pw.chromium.launch(channel='chrome',args=['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist'])
     size={'width':390,'height':844}
     ctx=b.new_context(viewport=size,record_video_dir=OUT/'raw',record_video_size=size,is_mobile=True,has_touch=True)
     p=ctx.new_page()
@@ -43,7 +43,7 @@ with sync_playwright() as pw:
     print(len(frames),frames[:1],frames[len(frames)//3:len(frames)//3+1],frames[-1:],flush=True)
     assert len(frames)>2 and float(frames[0]['opacity'])<.95 and float(frames[-1]['opacity'])==1
     (OUT/'transition.json').write_text(p.evaluate('JSON.stringify(framesObserved,null,2)'))
-    p.locator('#gallery .circle').last.click()
+    p.locator('#gallery .circle:not([inert])').last.click()
     p.wait_for_timeout(1500)
     video=p.video
     ctx.close()

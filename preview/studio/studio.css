@@ -1,4 +1,5 @@
-.studio-intro,.print { position:relative;isolation:isolate;background:var(--wine) }
+.studio-intro,.print { position:relative;isolation:isolate }
+.studio-intro>img,.studio-intro::before { mask-image:linear-gradient(#000 66%,transparent) }
 .studio-intro>img,.print>img,.studio-intro::before,.print::before {
   position:absolute;inset:0;width:100%;height:100%;z-index:-2;
 }
@@ -13,7 +14,6 @@
 .studio-body .note { color:var(--ivory) }
 .studio-body .actions { margin-top:28px }
 .studio-body .roll-controls { gap:18px;font-size:14px }
-.studio-body .circle { background:#19090885 }
 @media(max-width:800px) {
   .studio-body { flex-direction:column;justify-content:end;align-items:start;gap:32px;padding-bottom:36px }
   .studio-body .roll-controls { align-self:end }

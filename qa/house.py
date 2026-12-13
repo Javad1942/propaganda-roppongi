@@ -1,5 +1,6 @@
 """Menu, private parties and Shot Kings. Start serve.py, then run python -B qa/house.py [chrome|webkit]."""
 import json, os, sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -22,6 +23,7 @@ def run(browser, engine, w, h, lang):
     p.on('console', lambda m: errors.append(m.text) if m.type=='error' else None)
     p.on('pageerror', lambda e: errors.append(str(e)))
     p.on('response', lambda r: errors.append(f'{r.status} {r.url}') if r.status>=400 else None)
+    p.clock.set_fixed_time(datetime(2026,12,16,17,0,tzinfo=timezone(timedelta(hours=9))))  # a week with events
     def check(name, ok):
         if not ok: LOG['failures'].append([rid, name])
     def page(route, hash=''):
@@ -34,26 +36,45 @@ def run(browser, engine, w, h, lang):
         check(route+' address', '2F' in p.locator('address').inner_text())
         axe(p, rid, route)
 
-    # Menu: sections, filtering, empty state, deep link
+    # Menu: one glass per section, pouring, swiping, search, bottles and shisha, deep links
     page('menu')
-    check('menu sections', p.locator('.menu-section').count()==6)
-    names = p.locator('.menu-section li').count()
-    check('menu items', names >= 150)
+    stage = p.locator('.counter-stage'); link = p.locator('.glass-track a'); chip = p.locator('.chips a'); rows = p.locator('.menu-section li')
+    p.wait_for_selector('.counter-stage:not(.scene-waiting)', timeout=20000)  # the still picture where WebGL is too slow
+    lit = p.locator('.counter-stage.scene-lit').count()==1; check('lit in Chrome', lit or engine!='chrome')
+    check('seven glasses', link.count()==7 and chip.count()==8)
+    count = 0
+    for i in range(7):
+        if w <= 960: chip.nth(i).click()
+        else: link.nth(i).click()
+        check(f'glass {i} chosen', link.nth(i).get_attribute('aria-current')=='true' and p.locator('.glass-track [aria-current]').count()==1 and p.locator('.menu-section').count()==1)
+        count += rows.count()
+    check(f'all drinks are there ({count})', count==187)
+    p.wait_for_timeout(1500); p.evaluate('scrollTo(0,0)'); p.wait_for_timeout(900)
+    if w < 700 and p.locator('.counter-stage.scene-lit').count():
+        box = stage.bounding_box(); y = box['y']+box['height']*.6
+        p.mouse.move(90,y); p.mouse.down(); p.mouse.move(120,y,steps=3); p.mouse.move(w-90 if w<360 else 240,y,steps=8); p.wait_for_timeout(120); p.mouse.move(w-89 if w<360 else 241,y); p.mouse.up(); p.wait_for_timeout(900)
+        check('swipe back one glass '+p.evaluate('location.hash'), link.nth(5).get_attribute('aria-current')=='true' and p.evaluate("location.hash")=='#wine')
+        r = link.nth(5).bounding_box(); check('chosen glass rests in the middle', abs(r['x']+r['width']/2-w/2) < 12)
+    link.nth(0).focus(); p.keyboard.press('Enter'); check('keyboard picks a glass', link.nth(0).get_attribute('aria-current')=='true' and p.evaluate("document.activeElement.getAttribute('href')")=='#shots')
     box = p.locator('.search input')
-    box.fill('モヒート' if ja else 'mojito')
-    p.wait_for_timeout(50)
-    check('search hit', p.locator('.menu-section li').count()==1)
-    check('search status', ('1件' if ja else '1 drink found') in p.locator('[role=status]').first.inner_text())
-    box.fill('zzzz')
-    check('search empty', p.locator('.empty').is_visible())
-    p.locator('.empty button').click()
-    check('search reset', p.locator('.menu-section li').count()==names)
-    axe(p, rid, 'menu-after-search')
-    p.locator('.chips a').nth(3).click(); p.wait_for_timeout(400)
-    top = p.evaluate("document.getElementById('whisky').getBoundingClientRect().top")
-    bar = p.evaluate("document.querySelector('.menu-bar').getBoundingClientRect().bottom")
-    check('chip jumps below sticky bar', top >= bar - 2 and top < bar + 140)
-    if w == 390: p.screenshot(path=str(OUT/f'menu-{engine}-{lang}.png'))
+    box.fill('モヒート' if ja else 'mojito'); p.wait_for_timeout(100)
+    check('search hit', rows.count()==1)
+    check('search status', ('1件' if ja else '1 found') in p.locator('[role=status]').first.inner_text())
+    box.fill('グレープミント' if ja else 'grape mint'); check('search reaches the shisha', rows.count()==1 and '3,000' in rows.first.inner_text())
+    box.fill('zzzz'); check('search empty', p.locator('.empty').is_visible())
+    axe(p, rid, 'menu-empty')
+    p.locator('.empty button').click(); check('search reset', rows.count()==31)
+    chip_at = p.locator('.chips a[href="#whisky"]')
+    if w > 960: p.evaluate("scrollTo(0,document.querySelector('.menu-body').offsetTop)"); p.wait_for_timeout(400)
+    chip_at.click(); p.wait_for_timeout(1600)
+    top = p.evaluate("document.querySelector('.menu-section').getBoundingClientRect().top"); bar = p.evaluate("document.querySelector('.menu-bar').getBoundingClientRect().bottom")
+    check(f'chip brings the list under the bar ({top:.0f}, {bar:.0f})', top >= bar - 4 and top < bar + 60)
+    p.evaluate("document.getElementById('table').scrollIntoView()"); p.wait_for_selector('.table-stage:not(.scene-waiting)', timeout=20000)
+    check('bottles', p.locator('.table-body .menu-group').count()==5 and '20%' in p.locator('.table-note').inner_text())
+    p.locator('.table-pick').get_by_text('シーシャ' if ja else 'Shisha', exact=True).first.click(); check('shisha', p.locator('.flavours li').count()==12 and '3,000' in p.locator('.table-note').inner_text())
+    p.wait_for_timeout(600); axe(p, rid, 'menu-shisha')
+    page('menu', '#whisky'); check('deep link', link.nth(3).get_attribute('aria-current')=='true' and ('ウイスキー' if ja else 'Whisky') in p.locator('#section-title').inner_text())
+    if w == 390: p.wait_for_timeout(3000); p.screenshot(path=str(OUT/f'menu-{engine}-{lang}.png'))
 
     # Parties: estimate arithmetic, warnings, mailto
     page('parties')
@@ -79,19 +100,19 @@ def run(browser, engine, w, h, lang):
     # Home links into the new pages and keeps the language
     p.goto(f'{BASE}counter/?lang={lang}'); p.wait_for_selector('h1')
     check('lantern per hour', p.locator('.string li').count()==11)
-    for day, offers, hot in ((2,2,2),(5,2,2),(0,1,2)):  # Wed, Sat, Mon
-        p.locator('.days button').nth(day).click()
+    for day, offers, hot in ((2,1,5),(5,1,2),(0,0,0)):  # Wed, Sat, Mon
+        p.locator('.days [role=radio]').nth(day).click()
         check(f'offers on day {day}', p.locator('.offers li').count()==offers and p.locator('.string .warm').count()==hot)
     check('tally adds up to the record', p.locator('.tally-wall').inner_text().count('正')*5+3==1113)
     p.wait_for_timeout(250); axe(p, rid, 'home')
     if not ja:
-        p.locator('.taxi').focus(); p.keyboard.press('Enter'); p.wait_for_timeout(250)
+        p.locator('.taxi:not([inert])').focus(); p.keyboard.press('Enter'); p.wait_for_timeout(250)
         check('taxi card', '六本木3-14-9' in p.locator('dialog').inner_text())
         axe(p, rid, 'taxi')
         if w == 390: p.wait_for_timeout(300); p.screenshot(path=str(OUT/f'taxi-{engine}.png'))
         p.keyboard.press('Escape')
         check('taxi focus restored', p.evaluate("document.activeElement.classList.contains('taxi')"))
-    else: check('no taxi card in Japanese', p.locator('.taxi').count()==0)
+    else: check('no taxi card in Japanese', p.locator('.taxi:not([inert])').count()==0)
     if w <= 800:
         p.locator('#kings').scroll_into_view_if_needed(); p.wait_for_timeout(500)
         check('quick bar shows mid-page', p.locator('.quick.on').count()==1)
@@ -108,7 +129,7 @@ def run(browser, engine, w, h, lang):
 
 with sync_playwright() as pw:
     for engine in sys.argv[1:] or ['chrome','webkit']:
-        if engine == 'chrome': browser = pw.chromium.launch(channel='chrome')
+        if engine == 'chrome': browser = pw.chromium.launch(channel='chrome',args=['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist'])
         else:
             wk = Path(pw.webkit.executable_path)
             if not wk.exists(): wk = Path(os.environ['LOCALAPPDATA'])/'ms-playwright/webkit-2395/Playwright.exe'

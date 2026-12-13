@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 OUT=Path('design/house/home'); OUT.mkdir(parents=True,exist_ok=True)
 WED=datetime(2026,12,16,13,20,tzinfo=timezone.utc)  # Wednesday 22:20 in Tokyo
 with sync_playwright() as pw:
-    b=pw.chromium.launch(channel='chrome')
+    b=pw.chromium.launch(channel='chrome',args=['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist'])
     for w,h in [(1440,900),(390,844),(768,1024),(320,568)]:
         for lang in ('en','ja'):
             p=b.new_page(viewport={'width':w,'height':h})
