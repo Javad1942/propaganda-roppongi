@@ -1,5 +1,6 @@
 """Menu, private parties and Shot Kings. Start serve.py, then run python -B qa/house.py [chrome|webkit]."""
-import json, os, sys
+import json, os, re, sys
+from urllib.parse import unquote
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -31,7 +32,8 @@ def run(browser, engine, w, h, lang):
         check(route+' overflow', p.evaluate('document.documentElement.scrollWidth<=innerWidth'))
         check(route+' one h1', p.locator('h1').count()==1)
         check(route+' lang', p.evaluate('document.documentElement.lang')==lang)
-        check(route+' verify label', p.locator('.verify').count()>=1)
+        # prices and hours carry the "venue still has to confirm" label; the Kings boards say where their counts come from
+        check(route+' source label', p.locator('.board-foot' if route == 'ranking' else '.verify').count()>=1)
         check(route+' current nav', p.locator('a[aria-current="page"]').count()>=1 or w<=800)
         check(route+' address', '2F' in p.locator('address').inner_text())
         axe(p, rid, route)
@@ -76,25 +78,28 @@ def run(browser, engine, w, h, lang):
     page('menu', '#whisky'); check('deep link', link.nth(3).get_attribute('aria-current')=='true' and ('ウイスキー' if ja else 'Whisky') in p.locator('#section-title').inner_text())
     if w == 390: p.wait_for_timeout(3000); p.screenshot(path=str(OUT/f'menu-{engine}-{lang}.png'))
 
-    # Parties: estimate arithmetic, warnings, mailto
+    # Parties: no prices (the bar quotes each party); what the guest fills in goes into the message
     page('parties')
-    total = lambda: p.locator('.estimate-total strong').inner_text()
-    check('default estimate', total()=='¥36,000')  # 6×3,500 + 6×2,500
-    more = p.locator('.stepper').nth(2).locator('button').nth(1)
-    more.click()
-    check('extension estimate', total()=='¥48,000')  # + 12 guests × ¥1,000
-    for _ in range(3): p.locator('.stepper').nth(0).locator('button').nth(0).click()
-    check('minimum warning', p.locator('.estimate-warn').count()==1)
-    mail = p.locator('.estimate .primary').get_attribute('href')
-    check('mailto', mail.startswith('mailto:propaganda@propaganda6.tokyo?subject=') and '3' in mail)
+    check('no party prices', re.search(r'[¥￥]\s?\d', p.locator('main').inner_text()) is None)
+    p.locator('.enquiry input[type=date]').fill('2027-01-15')
+    p.locator('.occasion button').nth(2).click()
+    p.locator('.enquiry .stepper button').nth(1).click()          # 20 → 25: steps of five above ten
+    p.locator('.enquiry textarea').fill('A cake at midnight')
+    mail = unquote(p.locator('.enquiry a[href^="mailto:"]').get_attribute('href') or '')
+    check('mailto: ' + mail[:200], mail.startswith('mailto:propaganda@propaganda6.tokyo?subject=') and '25' in mail
+          and ('Year-end party' in mail or '忘年会' in mail) and 'A cake at midnight' in mail and '2027' in mail)
+    check('phone', p.locator('.enquiry a[href="tel:+81334230988"]').count()==1)
+    check('square deposit', p.locator('.enquiry a[href="https://square.link/u/VU3TXRG4"]').count()==1)
+    check('no LINE until the bar gives its ID', p.locator('a[href*="line.me"]').count()==0)
     axe(p, rid, 'parties-after-input')
     if w == 390: p.screenshot(path=str(OUT/f'parties-{engine}-{lang}.png'), full_page=True)
 
     # Shot Kings
     page('ranking')
-    check('kings', p.locator('.kings-list li').count()==8)
-    check('record', p.locator('.kings-list li.top').count()==1 and '1,113' in p.locator('.record-number').inner_text())
-    check('three-time', p.locator('.king-name small').count()==3)
+    boards = p.get_by_role('radio')
+    check('three boards', boards.count()==3)
+    boards.nth(2).click(); p.wait_for_timeout(300)
+    check('champions by year', p.locator('.champions li').count()>=3)
     if w == 390: p.screenshot(path=str(OUT/f'ranking-{engine}-{lang}.png'), full_page=True)
 
     # Home links into the new pages and keeps the language
@@ -103,7 +108,8 @@ def run(browser, engine, w, h, lang):
     for day, offers, hot in ((2,1,5),(5,1,2),(0,0,0)):  # Wed, Sat, Mon
         p.locator('.days [role=radio]').nth(day).click()
         check(f'offers on day {day}', p.locator('.offers li').count()==offers and p.locator('.string .warm').count()==hot)
-    check('tally adds up to the record', p.locator('.tally-wall').inner_text().count('正')*5+3==1113)
+    wall = p.locator('.tally-wall'); marks = wall.inner_text(); shots = int(wall.get_attribute('data-shots'))
+    check('tally adds up to the leader', marks.count('正')*5 + '一丅下止'.find(marks[-1:]) + 1 == shots if marks[-1:] != '正' else marks.count('正')*5 == shots)
     p.wait_for_timeout(250); axe(p, rid, 'home')
     if not ja:
         p.locator('.taxi:not([inert])').focus(); p.keyboard.press('Enter'); p.wait_for_timeout(250)

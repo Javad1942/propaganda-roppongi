@@ -309,6 +309,10 @@ export async function hang({canvas, root, reduced}) {
     wind.x = e.clientX; wind.y = e.clientY;
   }, {passive:true});
 
+  // The bell at the end of the string (bell.jsx). When it rings, a flare and a tug run along the lanterns from its end.
+  let ringAt = -10;
+  addEventListener('bell:ring', () => { ringAt = performance.now() / 1000; dirty = true; });
+  const fromBell = (n, t) => t - ringAt - (COUNT - 1 - n % COUNT) * .06;
   const M = new Matrix4(), P = new Vector3(), Q = new Quaternion(), S = new Vector3(), E = new Euler(), O = new Vector3();
   let dirty = true, born = 0, lastScroll = scrollY, lastT = 0, speed = 0, slow = 0, frames = 0, lookX = 0, lookY = 0;
   const gaze = {x:0, y:0};
@@ -327,7 +331,8 @@ export async function hang({canvas, root, reduced}) {
       body.px = pose.x;
       const gx = pose.x - wind.x, gy = pose.y - wind.y, near = Math.exp(-(gx * gx + gy * gy) / (pose.d * pose.d * 1.6 + 2500));
       const breeze = Math.sin(t * .83 + body.n * 1.31) * .10 + Math.sin(t * 1.37 + body.n * 2.7) * .05;
-      const fx = -22 * body.ax - 1.5 * body.vx + breeze - clamp(dx / Math.max(pose.d, 40), -.3, .3) * 26 + near * clamp(wind.vx, -40, 40) * .20;
+      const since = shape === ROUND ? fromBell(body.n, t) : -1, tug = since > 0 && since < .3 ? -6 * Math.exp(-(((since - .05) / .05) ** 2)) : 0;
+      const fx = -22 * body.ax - 1.5 * body.vx + breeze + tug - clamp(dx / Math.max(pose.d, 40), -.3, .3) * 26 + near * clamp(wind.vx, -40, 40) * .20;
       const fz = -22 * body.az - 1.5 * body.vz + breeze * .6 + clamp(speed, -60, 60) * .085 - near * clamp(wind.vy, -40, 40) * .12;
       body.vx += fx * dt; body.vz += fz * dt; body.ax = clamp(body.ax + body.vx * dt, -.7, .7); body.az = clamp(body.az + body.vz * dt, -.7, .7);
     }
@@ -349,6 +354,11 @@ export async function hang({canvas, root, reduced}) {
     const hooks = bodies.slice(0, COUNT).map(b => b.hook), at = cordAt.array, warm = cordWarm.array;
     const first = hooks[0].clone().multiplyScalar(2).sub(hooks[1]), last = hooks[COUNT - 1].clone().multiplyScalar(2).sub(hooks[COUNT - 2]);
     const lift = unit * .7; first.y += lift; last.y += lift;
+    const tie = !reduced && document.querySelector('.bell-tie'), on = tie && !atGather(scrollY) ? smooth(.82, 1, clamp(scrollY / page.land)) : 0;
+    if (on > 0) {
+      const b = tie.getBoundingClientRect(), z = hooks[COUNT - 1].z, k = (D - z) / D;
+      last.set(mix(last.x, (b.left - W / 2) * k, on), mix(last.y, (H / 2 - b.top) * k, on), mix(last.z, z, on));
+    }
     const pts = [first, ...hooks, last], p = new Vector3(), q = new Vector3();
     const point = (s, out) => {
       const i = Math.min(spans - 1, Math.floor(s)), f = s - i, a = pts[Math.max(0, i - 1)], b = pts[i], c = pts[i + 1], e = pts[Math.min(pts.length - 1, i + 2)];
@@ -379,9 +389,10 @@ export async function hang({canvas, root, reduced}) {
     raf = requestAnimationFrame(frame);
     const t = ms / 1000, dt = Math.min(.04, t - lastT || .016), scroll = scrollY, moved = scroll - lastScroll;
     const idle = Math.abs(moved) < .5 && Math.abs(wind.vx) < .5;
-    if (reduced && !dirty && !moved) return;
+    const ringing = t - ringAt < 2.4;
+    if (reduced && !dirty && !moved && !ringing) return;
     // At rest only the breeze moves them: every second frame is enough.
-    if (!reduced && idle && born && t - born > 3 && Math.abs(speed) < .5 && ++frames % 2) return;
+    if (!reduced && idle && !ringing && born && t - born > 3 && Math.abs(speed) < .5 && ++frames % 2) return;
     if (dirty && born) dirty = false;
     lastT = t; lastScroll = scroll;
     if (!born) { born = t; dirty = false; }
@@ -400,6 +411,8 @@ export async function hang({canvas, root, reduced}) {
       const lit = page.gold[n % COUNT] && !atGather(scroll) ? smooth(.2, .8, reduced ? +(n >= COUNT) : scroll / page.land) : 0;
       string.gold.array[n] = reduced ? lit : mix(string.gold.array[n], lit, 1 - Math.exp(-dt * (9 - .45 * (n % COUNT))));
       if (page.now === n % COUNT && (!reduced || n >= COUNT)) string.power.array[n] *= 1.35;
+      const since = fromBell(n, t);
+      if (since > -.2 && since < 1.5) string.power.array[n] *= 1 + 1.3 * Math.exp(-(((since - .12) / .17) ** 2));
       any = any || bodies[n].shown;
     }
     const lead = bodies[string.count];

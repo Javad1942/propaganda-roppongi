@@ -1,0 +1,57 @@
+{
+  "about": "Shot Kings, copied from the bar's three boards (photographed 17 Dec 2026) and, for 2009-2015, from the bar's website. Edit from the admin: month = the live board, year = each month's winner, allTime = the total ranking, champions = each year's king.",
+  "month": {
+    "month": "2026-12",
+    "updated": "2026-12-17",
+    "rows": [
+      ["Fort Wayne 260", 73],
+      ["A Life 4 Life", 55],
+      ["Levi", 25],
+      ["Shabnab", 25],
+      ["Raiyan", 21],
+      ["Lewis", 15],
+      ["Fernando", 10]
+    ]
+  },
+  "year": {
+    "year": 2026,
+    "months": [
+      ["2026-01", "Arsenal", 61],
+      ["2026-02", "Chris PTR", 111],
+      ["2026-03", "Juan", 221],
+      ["2026-04", "Ian", 168],
+      ["2026-05", "Transporter", 342],
+      ["2026-06", "Treeka", 47],
+      ["2026-07", "Ewan", 60],
+      ["2026-08", "Pujan", 80],
+      ["2026-09", "Ben-san", 201],
+      ["2026-10", "A Life 4 Life", 511],
+      ["2026-11", "Sesame Street", 342]
+    ]
+  },
+  "allTime": [
+    ["Nick", 4603],
+    ["Levi", 3818],
+    ["Bo-chard", 3498],
+    ["David", 3051],
+    ["Wataru / Yuji", 3020]
+  ],
+  "champions": [
+    [2025, "Tony Chin", 376],
+    [2024, "TanaK Energy Ken", 491],
+    [2023, "Ken", 326],
+    [2022, "Bo-chard", 400],
+    [2020, "Levi", 125],
+    [2019, "Levi", 620],
+    [2018, "Levi", 865],
+    [2017, "Bo-chard", 1135],
+    [2016, "Levi", 1113],
+    [2015, "The Dream Team", 777],
+    [2014, "David", 888],
+    [2013, "Mat", 804],
+    [2012, "Nick", 700],
+    [2011, "Nick", 711],
+    [2010, "Nick", 868],
+    [2009, "Erick", 1048]
+  ]
+}

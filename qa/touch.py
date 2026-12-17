@@ -66,7 +66,7 @@ def check(browser, base, lang, motion):
         page.wait_for_timeout(1300)
         moved = page.evaluate("scrollY") - top
         if walk:  # the photo walk is tied to the scroll, so a swipe glides the page by exactly one print
-            step = page.evaluate("(() => { const s = document.querySelector('#gallery'); return (s.offsetHeight - s.firstElementChild.offsetHeight) / 6; })()")
+            step = page.evaluate("(() => { const s = document.querySelector('#gallery'); return (s.offsetHeight - s.firstElementChild.offsetHeight) / (s.querySelectorAll('.album-slide').length - 1); })()")
             top = page.evaluate("document.querySelector('#gallery').getBoundingClientRect().top + scrollY") + step
             assert abs(page.evaluate("scrollY") - top) < 4, f"Swipe did not land on the next print: {moved}"
         else:

@@ -29,9 +29,9 @@ export function useVenue(page = 'counter') {
   const t = (en, jp) => ja ? jp : en;
   const lang = t('en', 'ja');
   const preview = t('Design preview', 'デザインプレビュー');
-  const notice = t('Sample event. No tickets are sold.', 'サンプルイベントです。チケット販売はありません。');
-  const disclosure = ja ? <><span>サンプルイベントです。</span><span>チケット販売はありません。</span></> : notice;
-  const entry = t('Preview ticket flow', 'チケット画面のプレビュー');
+  const notice = t('Sample event. Tickets are sold on the bar’s Square page.', 'サンプルイベントです。チケットはお店のSquareページで販売しています。');
+  const disclosure = ja ? <><span>サンプルイベントです。</span><span>チケットはお店のSquareページで販売しています。</span></> : notice;
+  const entry = t('Tickets', 'チケット');
   const party = !house && (hash === '#party' || hash === '#tickets');
   const sample = party || (!house && hash === '#schedule') || studio;
   const pageTitle = {

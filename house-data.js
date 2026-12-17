@@ -377,10 +377,8 @@ export const shisha = { price: 3000, flavours: [
   ['Caramel', 'カラメル'], ['Blue Oasis', 'ブルーオアシス'], ['Berry Mix', 'ベリーミックス', 'Raspberry, blackberry, strawberry, ice mint', 'ラズベリー、ブラックベリー、ストロベリー、アイスミント']
 ]};
 
-export const party = {
-  hours: 2, men: 3500, women: 2500, extension: 1000, minimum: 10,
-  standing: 120, seated: 45
-};
+// Party prices are not set yet (Javad, 18 Dec 2026): the bar quotes each party itself.
+export const party = { standing: 120, seated: 45 };
 
 // Shot King of each year, from the bar's ranking page.
 export const kings = [

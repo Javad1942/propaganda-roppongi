@@ -12,7 +12,7 @@
 .poster-meta,.people,.basket,.subtotal,.line-item,.pass-top,.pass-stub { justify-content:space-between }
 .poster-meta { gap:12px }
 .poster-meta small { text-align:end;color:var(--ivory) }
-.print-copy .genre { color:var(--amber);font-size:13px }
+.print-copy .genre { color:var(--amber);font-size:13px;text-shadow:0 0 14px #120402,0 1px 3px #120402d9 }   /* the photo is brightest behind this line */
 :lang(en) .genre { text-transform:uppercase;font-weight:600;letter-spacing:.16em }
 .print h1 { font:400 clamp(98px,min(10.9vw,16svh),176px)/.86 var(--display);letter-spacing:-.046em;margin:22px 0 26px -.025em }
 .print h1 em { display:block }
@@ -167,3 +167,6 @@
   .checkout:not(.instant) [data-step="pass"] .pass-card { animation:unfold .38s var(--ease);transform-origin:center top }
   @keyframes unfold { from { transform:perspective(860px) rotateX(-12deg) translateY(10px);opacity:.65 } }
 }
+/* Square: one button out to the bar's own payment page */
+.basket.square { margin-top:28px }
+#tickets .selection-help svg { vertical-align:-3px;margin-right:4px;color:var(--amber, #f6c367) }

@@ -1,0 +1,44 @@
+{
+  "about": "The bar's shot of the day. Staff change it daily from the admin. date is the night it is for (the night runs to 5:00); on any other night the section stays hidden. sample: true shows a 'sample' note and ignores the date. layers run from the bottom of the glass up: color is how it looks in the glass, share the part of the glass it fills (together 1 or less), clear from 0 (creamy, opaque) to 1 (a spirit you can see through). Up to four layers.",
+  "sample": true,
+  "date": "2026-12-18",
+  "name": [
+    "B-52",
+    "B-52"
+  ],
+  "about_drink": [
+    "Three layers that stay apart: coffee liqueur, Irish cream, orange liqueur.",
+    "コーヒーリキュール、アイリッシュクリーム、オレンジリキュールの三層。"
+  ],
+  "price": 1000,
+  "layers": [
+    {
+      "color": "#2a0f06",
+      "share": 0.34,
+      "name": [
+        "Kahlúa",
+        "カルーア"
+      ],
+      "clear": 0.25
+    },
+    {
+      "color": "#d9b48a",
+      "share": 0.32,
+      "name": [
+        "Baileys",
+        "ベイリーズ"
+      ],
+      "clear": 0
+    },
+    {
+      "color": "#e07a1f",
+      "share": 0.3,
+      "name": [
+        "Triple sec",
+        "トリプルセック"
+      ],
+      "clear": 0.8
+    }
+  ],
+  "garnish": null
+}

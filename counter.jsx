@@ -6,7 +6,9 @@ import { Pill, Round } from './ui';
 import { goTo } from './smooth';
 import { Access, Contact, Directions, Footer, Header, Photo, Sample, asset, useVenue } from './venue';
 import { QuickBar, Status, Tonight, useTokyo } from './tonight';
-import { kings, menu, party } from './house-data';
+import { menu } from './house-data';
+import { useData } from './data';
+import { ShotOfDay } from './special';
 
 // The lanterns load after the first paint. Without WebGL, or with data saver on, the page shows Blender stills instead.
 function Lanterns() {
@@ -43,9 +45,13 @@ function BarScenes({v}) {
 
 const photos = [
   ['store_photo4.jpg', 'At the counter', 'カウンター席', 'Bar stools below the lantern and illuminated bottle shelves', '提灯とボトル棚の明かりが照らすカウンター席'],
+  ['night-round.jpg', 'A round for the room', 'みんなに一杯', 'The bartender pours along the counter while the whole room raises its glasses', 'グラスを掲げる客席に、バーテンダーがカウンター越しに注いでいく'],
   ['weekly_photo1.jpg', 'Under the lanterns', '提灯の下で', 'A crowd at the bar under red paper lanterns', '赤い提灯の下でにぎわうバーカウンター'],
+  ['night-shots.jpg', 'Shots, lined up', '並んだショット', 'A tray of shots, each with a slice of lemon, on the bar', 'レモンを添えたショットグラスが並ぶトレー'],
   ['store_photo3.jpg', 'The long bar', 'ロングカウンター', 'A long wooden counter with a globe and lit bottle shelves', '地球儀が置かれた長い木のカウンターと明るいボトル棚'],
+  ['night-full-house.jpg', 'A full house', '満員の夜', 'Every stool taken along the counter, neon over the bottles', 'ネオンが灯るボトル棚の前、満席のカウンター'],
   ['weekly_photo3.jpg', 'A toast', '乾杯', 'Friends raising their glasses', 'グラスを合わせて乾杯する様子'],
+  ['night-lantern.jpg', 'Lantern light', '提灯の灯り', 'A red paper lantern glowing in the dark', '暗がりに灯る赤い提灯'],
   ['store_photo6.jpg', 'Before the crowd', '開店前の静けさ', 'The empty room with bar stools, a brick counter and a green neon sign', 'スツールとレンガのカウンター、緑のネオンが見える無人の店内'],
   ['weekly_photo5.jpg', 'A night to celebrate', 'お祝いの夜', 'A star balloon beside a row of glowing lanterns', '灯る提灯の列と星形のバルーン'],
   ['weekly_photo2.jpg', 'On the floor', 'フロアの風景', 'Guests on the floor beneath a row of glowing lanterns', '提灯が並ぶフロアで過ごす人々']
@@ -226,7 +232,8 @@ function Drinks({v}) {
 // 正 is how Japan counts in fives, one stroke per shot. 下 is its first three strokes.
 function Kings({v}) {
   const {t,link} = v;
-  const [year,name,shots] = kings.reduce((a,b) => b[2] > a[2] ? b : a);
+  const {champions, month} = useData('kings');
+  const [year,name,shots] = champions.reduce((a,b) => b[2] > a[2] ? b : a);
   const tally = '正'.repeat(Math.floor(shots/5)) + ['','一','丅','下','止'][shots%5];
   const total = shots.toLocaleString('en-US');
   return <section id="kings" className="tally" aria-labelledby="kings-title">
@@ -235,7 +242,10 @@ function Kings({v}) {
         <h2 id="kings-title" className="rise"><span className="tally-number"><span className="sr">{total}</span><span className="tally-count" aria-hidden="true">{total}</span></span>{' '}{t('shots in one year','杯。1年間のショット記録')}</h2>
         <p>{t(<>{name} set the bar’s record in {year}. In Japan you count in fives with the five strokes of <span lang="ja">正</span>, so here is every single shot.</>,
           <>{year}年、{name}さんが打ち立てた店の最高記録。「正」の字で一杯ずつ数えると、こうなります。</>)}</p>
-        <Pill href={link('ranking')}>{t('Meet the Shot Kings','歴代ショットキングを見る')}<ArrowRight/></Pill>
+        <div className="tally-actions">
+          <Pill href={link('ranking')}>{t('Meet the Shot Kings','歴代ショットキングを見る')}<ArrowRight/></Pill>
+          <a className="line-link" href={link('ranking', '#month')}>{t(`This month: ${month.rows[0][0]} leads with ${month.rows[0][1]}`,`今月のトップ：${month.rows[0][0]}（${month.rows[0][1]}杯）`)}</a>
+        </div>
       </div>
       <div className="tally-pin"><p className="tally-wall" lang="ja" aria-hidden="true" data-shots={shots}>{tally}</p></div>
       <i className="perch" aria-hidden="true"/>
@@ -248,13 +258,9 @@ function Private({v}) {
   return <section id="private" className="private shell" aria-labelledby="private-title">
     <div className="private-copy">
       <h2 id="private-title" className="rise">{t('Bring the whole party','貸切パーティー')}</h2>
-      <p>{t('Birthdays, wedding after-parties and farewells, with two hours of free-flow drinks.','誕生日、結婚式の二次会、送別会に。2時間飲み放題のプランです。')}</p>
-      <dl className="private-facts">
-        <div><dt>{t('Men','男性')}</dt><dd>{yen(party.men)}</dd></div>
-        <div><dt>{t('Women','女性')}</dt><dd>{yen(party.women)}</dd></div>
-        <div><dt>{t('Guests','人数')}</dt><dd>{party.minimum}–{party.standing}</dd></div>
-      </dl>
-      <Pill href={link('parties')}>{t('Plans and estimate','プランと見積もり')}<ArrowRight/></Pill>
+      <p>{t('Birthdays, wedding after-parties and farewells, for up to 120 guests. Tell the bar your night and it puts the plan and price together with you.',
+        '誕生日、結婚式の二次会、送別会に。最大120名様まで。ご希望の日をお知らせいただければ、プランと料金をご相談のうえご案内します。')}</p>
+      <Pill filled href={link('parties', '#enquiry-title')}>{t('Message us about a party','パーティーの相談をする')}<ArrowRight/></Pill>
       <Contact v={v}/>
     </div>
     <div className="private-photo drift">
@@ -285,6 +291,7 @@ function Landing() {
         </div>
       </section>
       <Tonight v={v} now={now}/>
+      <ShotOfDay v={v} now={now}/>
       <NightRoll v={v}/>
       <Drinks v={v}/>
       <Kings v={v}/>

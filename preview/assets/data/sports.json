@@ -1,0 +1,1144 @@
+{
+ "about": "Live sport the bar can show, from the U-NEXT and DAZN schedules and the leagues' own fixture lists, checked 18 Dec 2026. The bar holds public-viewing (commercial) subscriptions to both services. Only matches that start in opening hours and end before 5:00. \"listed\": false means the league has fixed the date but the service has not published its page yet. The admin can add, change or hide any row (\"hidden\": true).",
+ "updated": "2026-12-18",
+ "sports": {
+  "football": [
+   "Football",
+   "サッカー"
+  ],
+  "rugby": [
+   "Rugby",
+   "ラグビー"
+  ],
+  "baseball": [
+   "Baseball",
+   "野球"
+  ],
+  "f1": [
+   "F1",
+   "F1"
+  ],
+  "volleyball": [
+   "Volleyball",
+   "バレーボール"
+  ],
+  "boxing": [
+   "Boxing",
+   "ボクシング"
+  ],
+  "basketball": [
+   "Basketball",
+   "バスケットボール"
+  ],
+  "mma": [
+   "MMA",
+   "総合格闘技"
+  ],
+  "golf": [
+   "Golf",
+   "ゴルフ"
+  ]
+ },
+ "matches": [
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Copa del Rey",
+    "ja": "コパ・デル・レイ"
+   },
+   "title": {
+    "en": "Cádiz v Sporting Gijón",
+    "ja": "カディス v スポルティング・ヒホン"
+   },
+   "starts": "2026-12-18T02:45+09:00",
+   "kickoff": false,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000018007",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Copa del Rey",
+    "ja": "コパ・デル・レイ"
+   },
+   "title": {
+    "en": "Andorra v Tenerife",
+    "ja": "アンドラ v テネリフェ"
+   },
+   "starts": "2026-12-18T02:45+09:00",
+   "kickoff": false,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000018008",
+   "listed": true
+  },
+  {
+   "sport": "basketball",
+   "competition": {
+    "en": "B.League Premier",
+    "ja": "B.LEAGUE PREMIER"
+   },
+   "title": {
+    "en": "SeaHorses Mikawa v Shimane Susanoo Magic",
+    "ja": "シーホース三河 v 島根スサノオマジック"
+   },
+   "starts": "2026-12-18T19:20+09:00",
+   "kickoff": false,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017377",
+   "listed": true
+  },
+  {
+   "sport": "mma",
+   "competition": {
+    "en": "ONE Championship",
+    "ja": "ONE Championship"
+   },
+   "title": {
+    "en": "ONE Friday Fights 183",
+    "ja": "ONE Friday Fights 183"
+   },
+   "starts": "2026-12-18T22:15+09:00",
+   "kickoff": false,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017809",
+   "listed": true
+  },
+  {
+   "sport": "golf",
+   "competition": {
+    "en": "PGA Tour",
+    "ja": "PGAツアー"
+   },
+   "title": {
+    "en": "PNC Championship, pro-am",
+    "ja": "PNC選手権 プロアマ"
+   },
+   "starts": "2026-12-19T01:55+09:00",
+   "kickoff": false,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017743",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Premier League",
+    "ja": "プレミアリーグ"
+   },
+   "title": {
+    "en": "Brentford v Newcastle",
+    "ja": "ブレントフォード v ニューカッスル"
+   },
+   "starts": "2026-12-19T21:30+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017217",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Women’s Super League",
+    "ja": "ウィメンズ・スーパーリーグ"
+   },
+   "title": {
+    "en": "Aston Villa v London City Lionesses",
+    "ja": "アストン・ヴィラ v ロンドン・シティ・ライオネセズ"
+   },
+   "starts": "2026-12-19T21:35+09:00",
+   "kickoff": false,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017304",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "LaLiga",
+    "ja": "ラ・リーガ"
+   },
+   "title": {
+    "en": "Sevilla v Racing Santander",
+    "ja": "セビージャ v ラシン・サンタンデール"
+   },
+   "starts": "2026-12-19T22:00+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT",
+    "DAZN"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017815",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Premier League",
+    "ja": "プレミアリーグ"
+   },
+   "title": {
+    "en": "Leeds v Fulham",
+    "ja": "リーズ v フラム"
+   },
+   "starts": "2026-12-20T00:00+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017219",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Premier League",
+    "ja": "プレミアリーグ"
+   },
+   "title": {
+    "en": "Bournemouth v Coventry",
+    "ja": "ボーンマス v コヴェントリー"
+   },
+   "starts": "2026-12-20T00:00+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017218",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Premier League",
+    "ja": "プレミアリーグ"
+   },
+   "title": {
+    "en": "Man City v Hull",
+    "ja": "マンチェスター・C v ハル"
+   },
+   "starts": "2026-12-20T00:00+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017220",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "LaLiga",
+    "ja": "ラ・リーガ"
+   },
+   "title": {
+    "en": "Valencia v Espanyol",
+    "ja": "バレンシア v エスパニョール"
+   },
+   "starts": "2026-12-20T00:15+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT",
+    "DAZN"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017816",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Eredivisie",
+    "ja": "エールディヴィジ"
+   },
+   "title": {
+    "en": "Excelsior v AZ Alkmaar",
+    "ja": "エクセルシオール v AZアルクマール"
+   },
+   "starts": "2026-12-20T00:15+09:00",
+   "kickoff": false,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017183",
+   "listed": true
+  },
+  {
+   "sport": "mma",
+   "competition": {
+    "en": "PFL",
+    "ja": "PFL"
+   },
+   "title": {
+    "en": "PFL Lyon",
+    "ja": "PFL リヨン"
+   },
+   "starts": "2026-12-20T00:45+09:00",
+   "kickoff": false,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017806",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "LaLiga",
+    "ja": "ラ・リーガ"
+   },
+   "title": {
+    "en": "Osasuna v Villarreal",
+    "ja": "オサスナ v ビジャレアル"
+   },
+   "starts": "2026-12-20T02:30+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT",
+    "DAZN"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017817",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Premier League",
+    "ja": "プレミアリーグ"
+   },
+   "title": {
+    "en": "Liverpool v Tottenham",
+    "ja": "リヴァプール v トッテナム・ホットスパー"
+   },
+   "starts": "2026-12-20T02:30+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017222",
+   "listed": true
+  },
+  {
+   "sport": "golf",
+   "competition": {
+    "en": "PGA Tour",
+    "ja": "PGAツアー"
+   },
+   "title": {
+    "en": "PNC Championship, day 1",
+    "ja": "PNC選手権 1日目"
+   },
+   "starts": "2026-12-20T02:55+09:00",
+   "kickoff": false,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017744",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Women’s Super League",
+    "ja": "ウィメンズ・スーパーリーグ"
+   },
+   "title": {
+    "en": "Man City v Everton",
+    "ja": "マンチェスター・C v エヴァートン"
+   },
+   "starts": "2026-12-20T20:50+09:00",
+   "kickoff": false,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017305",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "LaLiga",
+    "ja": "ラ・リーガ"
+   },
+   "title": {
+    "en": "Rayo Vallecano v Málaga",
+    "ja": "ラージョ・バジェカーノ v マラガ"
+   },
+   "starts": "2026-12-20T22:00+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT",
+    "DAZN"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017819",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Eredivisie",
+    "ja": "エールディヴィジ"
+   },
+   "title": {
+    "en": "Feyenoord v Twente",
+    "ja": "フェイエノールト v トゥウェンテ"
+   },
+   "starts": "2026-12-20T22:15+09:00",
+   "kickoff": false,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017184",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Premier League",
+    "ja": "プレミアリーグ"
+   },
+   "title": {
+    "en": "Nottingham Forest v Everton",
+    "ja": "ノッティンガム・フォレスト v エヴァートン"
+   },
+   "starts": "2026-12-20T23:00+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017221",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Premier League",
+    "ja": "プレミアリーグ"
+   },
+   "title": {
+    "en": "Brighton v Ipswich",
+    "ja": "ブライトン v イプスウィッチ"
+   },
+   "starts": "2026-12-20T23:00+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017223",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Premier League",
+    "ja": "プレミアリーグ"
+   },
+   "title": {
+    "en": "Sunderland v Crystal Palace",
+    "ja": "サンダーランド v クリスタル・パレス"
+   },
+   "starts": "2026-12-20T23:00+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017224",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "LaLiga",
+    "ja": "ラ・リーガ"
+   },
+   "title": {
+    "en": "Celta v Atlético Madrid",
+    "ja": "セルタ v アトレティコ・デ・マドリー"
+   },
+   "starts": "2026-12-21T00:15+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT",
+    "DAZN"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017820",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Eredivisie",
+    "ja": "エールディヴィジ"
+   },
+   "title": {
+    "en": "Go Ahead Eagles v Ajax",
+    "ja": "ゴー・アヘッド・イーグルス v アヤックス"
+   },
+   "starts": "2026-12-21T00:30+09:00",
+   "kickoff": false,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017185",
+   "listed": true
+  },
+  {
+   "sport": "golf",
+   "competition": {
+    "en": "PGA Tour",
+    "ja": "PGAツアー"
+   },
+   "title": {
+    "en": "PNC Championship, final day",
+    "ja": "PNC選手権 最終日"
+   },
+   "starts": "2026-12-21T01:25+09:00",
+   "kickoff": false,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017745",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Premier League",
+    "ja": "プレミアリーグ"
+   },
+   "title": {
+    "en": "Arsenal v Man Utd",
+    "ja": "アーセナル v マンチェスター・U"
+   },
+   "starts": "2026-12-21T01:30+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017225",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "LaLiga",
+    "ja": "ラ・リーガ"
+   },
+   "title": {
+    "en": "Alavés v Elche",
+    "ja": "アラベス v エルチェ"
+   },
+   "starts": "2026-12-21T02:30+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT",
+    "DAZN"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017821",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "LaLiga",
+    "ja": "ラ・リーガ"
+   },
+   "title": {
+    "en": "Getafe v Levante",
+    "ja": "ヘタフェ v レバンテ"
+   },
+   "starts": "2026-12-21T02:30+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT",
+    "DAZN"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017849",
+   "listed": true
+  },
+  {
+   "sport": "basketball",
+   "competition": {
+    "en": "EASL",
+    "ja": "東アジアスーパーリーグ"
+   },
+   "title": {
+    "en": "Hong Kong Eastern v Ryukyu Golden Kings",
+    "ja": "香港イースタン v 琉球ゴールデンキングス"
+   },
+   "starts": "2026-12-23T20:50+09:00",
+   "kickoff": false,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000016831",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Premier League",
+    "ja": "プレミアリーグ"
+   },
+   "title": {
+    "en": "Aston Villa v Leeds",
+    "ja": "アストン・ヴィラ v リーズ"
+   },
+   "starts": "2026-12-26T21:30+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017227",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Premier League",
+    "ja": "プレミアリーグ"
+   },
+   "title": {
+    "en": "Fulham v Brighton",
+    "ja": "フラム v ブライトン"
+   },
+   "starts": "2026-12-27T00:00+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017229",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Premier League",
+    "ja": "プレミアリーグ"
+   },
+   "title": {
+    "en": "Ipswich v Brentford",
+    "ja": "イプスウィッチ v ブレントフォード"
+   },
+   "starts": "2026-12-27T00:00+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017230",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Premier League",
+    "ja": "プレミアリーグ"
+   },
+   "title": {
+    "en": "Everton v Sunderland",
+    "ja": "エヴァートン v サンダーランド"
+   },
+   "starts": "2026-12-27T00:00+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017228",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Premier League",
+    "ja": "プレミアリーグ"
+   },
+   "title": {
+    "en": "Tottenham v Bournemouth",
+    "ja": "トッテナム・ホットスパー v ボーンマス"
+   },
+   "starts": "2026-12-27T00:00+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017231",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Premier League",
+    "ja": "プレミアリーグ"
+   },
+   "title": {
+    "en": "Hull v Liverpool",
+    "ja": "ハル v リヴァプール"
+   },
+   "starts": "2026-12-27T02:30+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017232",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Premier League",
+    "ja": "プレミアリーグ"
+   },
+   "title": {
+    "en": "Coventry v Chelsea",
+    "ja": "コヴェントリー v チェルシー"
+   },
+   "starts": "2026-12-27T23:00+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017234",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Premier League",
+    "ja": "プレミアリーグ"
+   },
+   "title": {
+    "en": "Man Utd v Nottingham Forest",
+    "ja": "マンチェスター・U v ノッティンガム・フォレスト"
+   },
+   "starts": "2026-12-28T01:30+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://video.unext.jp/livedetail/LIV0000017235",
+   "listed": true
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Premier League",
+    "ja": "プレミアリーグ"
+   },
+   "title": {
+    "en": "Brighton v Man Utd",
+    "ja": "ブライトン v マンチェスター・U"
+   },
+   "starts": "2027-01-02T21:30+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://www.premierleague.com/en/matches/premier-league/2026-27/matchweek-19",
+   "listed": false
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "LaLiga",
+    "ja": "ラ・リーガ"
+   },
+   "title": {
+    "en": "Rayo Vallecano v Atlético Madrid",
+    "ja": "ラージョ・バジェカーノ v アトレティコ・デ・マドリー"
+   },
+   "starts": "2027-01-02T22:00+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT",
+    "DAZN"
+   ],
+   "source": "https://www.laliga.com/en-GB/laliga-easports/results/2026-27/gameweek-18",
+   "listed": false
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Premier League",
+    "ja": "プレミアリーグ"
+   },
+   "title": {
+    "en": "Arsenal v Ipswich",
+    "ja": "アーセナル v イプスウィッチ"
+   },
+   "starts": "2027-01-03T00:00+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://www.premierleague.com/en/matches/premier-league/2026-27/matchweek-19",
+   "listed": false
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Premier League",
+    "ja": "プレミアリーグ"
+   },
+   "title": {
+    "en": "Brentford v Crystal Palace",
+    "ja": "ブレントフォード v クリスタル・パレス"
+   },
+   "starts": "2027-01-03T00:00+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://www.premierleague.com/en/matches/premier-league/2026-27/matchweek-19",
+   "listed": false
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Premier League",
+    "ja": "プレミアリーグ"
+   },
+   "title": {
+    "en": "Liverpool v Coventry",
+    "ja": "リヴァプール v コヴェントリー"
+   },
+   "starts": "2027-01-03T00:00+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://www.premierleague.com/en/matches/premier-league/2026-27/matchweek-19",
+   "listed": false
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Premier League",
+    "ja": "プレミアリーグ"
+   },
+   "title": {
+    "en": "Nottingham Forest v Fulham",
+    "ja": "ノッティンガム・フォレスト v フラム"
+   },
+   "starts": "2027-01-03T00:00+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://www.premierleague.com/en/matches/premier-league/2026-27/matchweek-19",
+   "listed": false
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Premier League",
+    "ja": "プレミアリーグ"
+   },
+   "title": {
+    "en": "Sunderland v Hull",
+    "ja": "サンダーランド v ハル"
+   },
+   "starts": "2027-01-03T00:00+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://www.premierleague.com/en/matches/premier-league/2026-27/matchweek-19",
+   "listed": false
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "LaLiga",
+    "ja": "ラ・リーガ"
+   },
+   "title": {
+    "en": "Levante v Valencia",
+    "ja": "レバンテ v バレンシア"
+   },
+   "starts": "2027-01-03T00:15+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT",
+    "DAZN"
+   ],
+   "source": "https://www.laliga.com/en-GB/laliga-easports/results/2026-27/gameweek-18",
+   "listed": false
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Premier League",
+    "ja": "プレミアリーグ"
+   },
+   "title": {
+    "en": "Bournemouth v Aston Villa",
+    "ja": "ボーンマス v アストン・ヴィラ"
+   },
+   "starts": "2027-01-03T02:30+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://www.premierleague.com/en/matches/premier-league/2026-27/matchweek-19",
+   "listed": false
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "LaLiga",
+    "ja": "ラ・リーガ"
+   },
+   "title": {
+    "en": "Real Sociedad v Osasuna",
+    "ja": "レアル・ソシエダ v オサスナ"
+   },
+   "starts": "2027-01-03T02:30+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT",
+    "DAZN"
+   ],
+   "source": "https://www.laliga.com/en-GB/laliga-easports/results/2026-27/gameweek-18",
+   "listed": false
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "LaLiga",
+    "ja": "ラ・リーガ"
+   },
+   "title": {
+    "en": "Villarreal v Sevilla",
+    "ja": "ビジャレアル v セビージャ"
+   },
+   "starts": "2027-01-03T22:00+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT",
+    "DAZN"
+   ],
+   "source": "https://www.laliga.com/en-GB/laliga-easports/results/2026-27/gameweek-18",
+   "listed": false
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Premier League",
+    "ja": "プレミアリーグ"
+   },
+   "title": {
+    "en": "Chelsea v Newcastle",
+    "ja": "チェルシー v ニューカッスル"
+   },
+   "starts": "2027-01-03T23:00+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://www.premierleague.com/en/matches/premier-league/2026-27/matchweek-19",
+   "listed": false
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "LaLiga",
+    "ja": "ラ・リーガ"
+   },
+   "title": {
+    "en": "Real Madrid v Getafe",
+    "ja": "レアル・マドリー v ヘタフェ"
+   },
+   "starts": "2027-01-04T00:15+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT",
+    "DAZN"
+   ],
+   "source": "https://www.laliga.com/en-GB/laliga-easports/results/2026-27/gameweek-18",
+   "listed": false
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "Premier League",
+    "ja": "プレミアリーグ"
+   },
+   "title": {
+    "en": "Man City v Tottenham",
+    "ja": "マンチェスター・C v トッテナム・ホットスパー"
+   },
+   "starts": "2027-01-04T01:30+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT"
+   ],
+   "source": "https://www.premierleague.com/en/matches/premier-league/2026-27/matchweek-19",
+   "listed": false
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "LaLiga",
+    "ja": "ラ・リーガ"
+   },
+   "title": {
+    "en": "Málaga v Elche",
+    "ja": "マラガ v エルチェ"
+   },
+   "starts": "2027-01-04T02:30+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT",
+    "DAZN"
+   ],
+   "source": "https://www.laliga.com/en-GB/laliga-easports/results/2026-27/gameweek-18",
+   "listed": false
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "LaLiga",
+    "ja": "ラ・リーガ"
+   },
+   "title": {
+    "en": "Racing Santander v Athletic Club",
+    "ja": "ラシン・サンタンデール v アトレティック・クルブ"
+   },
+   "starts": "2027-01-04T02:30+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT",
+    "DAZN"
+   ],
+   "source": "https://www.laliga.com/en-GB/laliga-easports/results/2026-27/gameweek-18",
+   "listed": false
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "LaLiga",
+    "ja": "ラ・リーガ"
+   },
+   "title": {
+    "en": "Atlético Madrid v Racing Santander",
+    "ja": "アトレティコ・デ・マドリー v ラシン・サンタンデール"
+   },
+   "starts": "2027-01-09T22:00+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT",
+    "DAZN"
+   ],
+   "source": "https://www.laliga.com/en-GB/laliga-easports/results/2026-27/gameweek-19",
+   "listed": false
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "LaLiga",
+    "ja": "ラ・リーガ"
+   },
+   "title": {
+    "en": "Deportivo v Rayo Vallecano",
+    "ja": "デポルティーボ v ラージョ・バジェカーノ"
+   },
+   "starts": "2027-01-10T00:15+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT",
+    "DAZN"
+   ],
+   "source": "https://www.laliga.com/en-GB/laliga-easports/results/2026-27/gameweek-19",
+   "listed": false
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "LaLiga",
+    "ja": "ラ・リーガ"
+   },
+   "title": {
+    "en": "Valencia v Málaga",
+    "ja": "バレンシア v マラガ"
+   },
+   "starts": "2027-01-10T02:30+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT",
+    "DAZN"
+   ],
+   "source": "https://www.laliga.com/en-GB/laliga-easports/results/2026-27/gameweek-19",
+   "listed": false
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "LaLiga",
+    "ja": "ラ・リーガ"
+   },
+   "title": {
+    "en": "Alavés v Real Sociedad",
+    "ja": "アラベス v レアル・ソシエダ"
+   },
+   "starts": "2027-01-10T22:00+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT",
+    "DAZN"
+   ],
+   "source": "https://www.laliga.com/en-GB/laliga-easports/results/2026-27/gameweek-19",
+   "listed": false
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "LaLiga",
+    "ja": "ラ・リーガ"
+   },
+   "title": {
+    "en": "Espanyol v Real Betis",
+    "ja": "エスパニョール v ベティス"
+   },
+   "starts": "2027-01-11T00:15+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT",
+    "DAZN"
+   ],
+   "source": "https://www.laliga.com/en-GB/laliga-easports/results/2026-27/gameweek-19",
+   "listed": false
+  },
+  {
+   "sport": "football",
+   "competition": {
+    "en": "LaLiga",
+    "ja": "ラ・リーガ"
+   },
+   "title": {
+    "en": "Athletic Club v Villarreal",
+    "ja": "アトレティック・クルブ v ビジャレアル"
+   },
+   "starts": "2027-01-11T02:30+09:00",
+   "kickoff": true,
+   "on": [
+    "U-NEXT",
+    "DAZN"
+   ],
+   "source": "https://www.laliga.com/en-GB/laliga-easports/results/2026-27/gameweek-19",
+   "listed": false
+  }
+ ]
+}

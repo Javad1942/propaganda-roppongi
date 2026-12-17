@@ -1,6 +1,7 @@
 // The bar in 3D for the tables page. Geometry and light come baked from Blender (blender/room.py, blender/room_web.py):
 // every surface already carries its Cycles lighting, so the page only shows it, adds the turning mirror-ball dots,
-// cuts away the walls and ceiling that face the camera from outside, and lights the tables a guest can book.
+// cuts away the walls and ceiling that face the camera from outside, and lights the table a guest chooses.
+// It knows nothing about availability: every place can be requested, and the bar confirms.
 // Coordinates here are Blender's (metres, z up); one group turns them into three's y-up world.
 import { AdditiveBlending, BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, CylinderGeometry, DoubleSide, Group, LinearFilter,
   LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, NoColorSpace, PerspectiveCamera, PlaneGeometry, Raycaster, Scene, ShaderMaterial,
@@ -16,7 +17,7 @@ const toThree = v => new Vector3(v.x, v.z, -v.y);
 const VERT = `varying vec2 vUv; varying vec3 vW;
 void main() { vUv = uv; vec4 w = modelMatrix * vec4(position, 1.); vW = vec3(w.x, -w.z, w.y); gl_Position = projectionMatrix * viewMatrix * w; }`;
 const FRAG = `precision highp float; varying vec2 vUv; varying vec3 vW;
-uniform sampler2D map; uniform float glow, dim, fade, time, dots, gain, pulse; uniform vec3 ball;
+uniform sampler2D map; uniform float glow, dim, fade, time, dots, gain, pulse, lift; uniform vec3 ball;
 float bayer(vec2 p) { vec2 q = mod(floor(p), 4.); float i = q.x + q.y * 4.;
   return (i == 0. ? 0. : i == 1. ? 8. : i == 2. ? 2. : i == 3. ? 10. : i == 4. ? 12. : i == 5. ? 4. : i == 6. ? 14. : i == 7. ? 6. : i == 8. ? 3. : i == 9. ? 11. : i == 10. ? 1. : i == 11. ? 9. : i == 12. ? 15. : i == 13. ? 7. : i == 14. ? 13. : 5.) / 16. + 1. / 32.; }
 vec3 spots(vec3 p) {
@@ -31,6 +32,7 @@ vec3 spots(vec3 p) {
 void main() {
   if (fade > .002 && bayer(gl_FragCoord.xy) < fade) discard;
   vec3 c = texture2D(map, vUv).rgb;
+  c += (sqrt(c) - c) * lift;          // lift the seating's midtones; blacks stay black, highlights stay put
   float l = dot(c, vec3(.299, .587, .114));
   c = mix(c, vec3(l) * .6, dim * .8) * (1. - dim * .5);
   c = c * (1. + glow * (.45 + .25 * pulse)) + vec3(1., .7, .32) * glow * (.05 + .05 * pulse);
@@ -50,30 +52,43 @@ const HALOV = `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectio
 // The room's open floor, for clamping the camera's target
 const ROOM = { x0: .4, x1: 9.2, y0: .4, y1: 11.2 };
 const HOME = { target: V(4.75, 5.6, .3), az: Math.atan2(-3.9 - 5.6, -1.6 - 4.75), el: .9, dist: 13.2 };
-// a tall screen sees the room from the window end, higher up, so its long side runs up the screen
-const homeFor = aspect => aspect < .8 ? { target: V(4.8, 5.5, .2), az: -Math.PI / 2 - .12, el: 1.16, dist: 15.8 }
-  : aspect < 1.2 ? { ...HOME, dist: 15.5, el: .98 } : HOME;
+// the room's corners, floor and table height, which the overview keeps in frame with a margin
+// (the room is an L: the main floor, and the VIP platform reaching past it at the back right)
+const OUTLINE = [[0, 0], [8.4, 0], [8.4, 6.65], [9.6, 6.8], [9.6, 11.65], [7.05, 11.65], [7.05, 8.1], [0, 8.1]];
+const CORNERS = OUTLINE.flatMap(([x, y]) => [V(x, y, 0), V(x, y, 1.1)]);
 
-export function open({ canvas, root, reduced = false, small = false, units: unitInfo = {}, onReady, onFail, onPick, onHover, onProgress, intro = true }) {
+export function open({ canvas, root, reduced = false, small = false, units: unitInfo = {}, bookable = null, onReady, onFail, onPick, onHover, onProgress, intro = true }) {
   let dead = false, raf = 0, failed = false;
   const fail = why => { if (failed || dead) return; failed = true; console.warn('room3d', why); destroy(); onFail?.(why); };
   let renderer;
   try {
     renderer = new WebGLRenderer({ canvas, antialias: !small, alpha: false, powerPreference: 'high-performance' });
-  } catch (e) { setTimeout(() => { if (!dead) onFail?.(e); }, 0); return { destroy() { dead = true; }, set() {}, focus() {}, skip() {}, inset() {} }; }
+  } catch (e) { setTimeout(() => { if (!dead) onFail?.(e); }, 0); return { destroy() { dead = true; }, set() {}, focus() {}, skip() {}, inset() {}, zoom() {}, home() {} }; }
   renderer.setClearColor(0x050407, 1);
   let ratio = Math.min(devicePixelRatio || 1, small ? 1.5 : 2); renderer.setPixelRatio(ratio);
   const scene = new Scene(), world = new Group(); world.rotation.x = -Math.PI / 2; scene.add(world);
   const camera = new PerspectiveCamera(42, 1, .05, 80);
+  // The overview: a wide screen looks across the room from the aquarium side, so the long side runs across it;
+  // a tall one looks up the room from the window. The distance is the closest that keeps every corner inside 92%.
+  const probe = new PerspectiveCamera();
+  function homeFor(aspect) {
+    const tall = aspect < .85, az = tall ? -Math.PI / 2 - .1 : -2.66, el = tall ? 1.08 : .96, target = V(4.9, 5.1, .2);
+    probe.fov = camera.fov; probe.aspect = aspect; probe.near = .05; probe.far = 80; probe.updateProjectionMatrix();
+    const at = d => { probe.position.copy(toThree(V(Math.cos(el) * Math.cos(az), Math.cos(el) * Math.sin(az), Math.sin(el)).multiplyScalar(d).add(target)));
+      probe.lookAt(toThree(target)); probe.updateMatrixWorld(true);
+      return CORNERS.every(c => { const q = toThree(c).project(probe); return Math.abs(q.x) < .92 && Math.abs(q.y) < .92 && q.z < 1; }); };
+    let lo = 4, hi = 40; for (let i = 0; i < 20; i++) { const d = (lo + hi) / 2; if (at(d)) hi = d; else lo = d; }
+    return { target, az, el, dist: hi };
+  }
   const lost = e => { e.preventDefault(); fail('context lost'); };
   canvas.addEventListener('webglcontextlost', lost);
 
-  const shared = { time: { value: 0 }, dots: { value: reduced ? .55 : .75 }, gain: { value: 1 }, ball: { value: V(3.9, 3.7, 2.25) } };
+  const shared = { time: { value: 0 }, dots: { value: reduced ? .32 : .42 }, gain: { value: 1.1 }, lift: { value: .16 }, ball: { value: V(3.9, 3.7, 2.25) } };
   const parts = {}, halos = {}, proxies = [], atlases = {};
   let info = null;
 
   // ---------- loading
-  const files = ['room.json', 'room.bin', `shell-${small ? 2048 : 4096}.webp`, `fix-${small ? 2048 : 4096}.webp`, 'seat-2048.webp', 'bottles.webp', 'street.webp'];
+  const files = ['room.json', 'room.bin', `shell-${small ? 2048 : 4096}.webp`, `fix-${small ? 2048 : 4096}.webp`, `seat-${small ? 2048 : 4096}.webp`, 'bottles.webp', 'street.webp'];
   let done = 0; const tick = () => onProgress?.(++done / files.length);
   const image = name => new Promise((res, rej) => { const im = new Image(); im.decoding = 'async'; im.onload = () => { tick(); res(im); }; im.onerror = () => rej(new Error(name)); im.src = root + name; });
   const tex = im => { const t = new Texture(im); t.colorSpace = NoColorSpace; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; t.needsUpdate = true; return t; };
@@ -105,6 +120,7 @@ export function open({ canvas, root, reduced = false, small = false, units: unit
     for (const [name, p] of Object.entries(json.parts)) {
       if (!name.startsWith('u:')) continue;
       const id = name.slice(2), ui = unitInfo[id] || {};
+      if (bookable && !bookable.includes(id)) continue;          // the DJ's table is part of the room, not a choice
       const c = ui.centre || p.centre, r = ui.radius || Math.max(.38, Math.hypot(p.max[0] - p.min[0], p.max[1] - p.min[1]) / 2 + .12);
       const floor = id.startsWith('V1') ? .225 : .006;
       const hm = new ShaderMaterial({ vertexShader: HALOV, fragmentShader: HALO, transparent: true, depthWrite: false, blending: AdditiveBlending,
@@ -116,7 +132,7 @@ export function open({ canvas, root, reduced = false, small = false, units: unit
     }
     world.updateMatrixWorld(true);
     set(states, selected);
-    resize(); started = performance.now(); last = started;
+    resize(); started = performance.now(); last = started; hintAt = started;
     if (!intro || reduced) { finishIntro(); const hm = homeFor(w / h0()); cur.target.copy(hm.target); cur.az = hm.az; cur.el = hm.el; cur.dist = hm.dist; goHome(); }
     // compile everything before the first visible frame
     renderer.compile(scene, camera);
@@ -127,7 +143,7 @@ export function open({ canvas, root, reduced = false, small = false, units: unit
   // ---------- camera: a target, an orbit and a dolly, eased toward where the guest asks
   const cur = { target: HOME.target.clone(), az: HOME.az, el: HOME.el, dist: HOME.dist };
   const want = { target: HOME.target.clone(), az: HOME.az, el: HOME.el, dist: HOME.dist };
-  let lim = { el: [.32, 1.36], dist: [5.5, 22] }, velAz = 0, velEl = 0, focused = null;
+  let lim = { el: [.32, 1.36], dist: [5.5, 30] }, velAz = 0, velEl = 0, focused = null;
   const pathPos = new CatmullRomCurve3([V(3.0, -4.6, 1.72), V(3.0, -1.4, 1.7), V(3.3, 1.6, 1.68), V(1.4, -.6, 4.6), V(-1.6, -3.9, 9.4)].map(v => v.clone()), false, 'centripetal');
   const pathLook = new CatmullRomCurve3([V(2.6, 2.0, 1.55), V(3.0, 4.0, 1.4), V(4.4, 7.0, 1.0), V(4.6, 6.0, .4), HOME.target.clone()], false, 'centripetal');
   let introT = intro && !reduced ? 0 : 1, started = 0, last = 0;
@@ -165,7 +181,7 @@ export function open({ canvas, root, reduced = false, small = false, units: unit
     for (const [name, part] of Object.entries(parts)) {
       const { side, line } = part.meta; let f = 0;
       if (name === 'ceiling') f = smooth(2.2, 2.75, p.z);
-      else if (name === 'street') f = p.y < -2.0 ? 1 : high * smooth(.2, -.6, p.y);   // gone from above, never from inside
+      else if (name === 'street') f = high;   // seen through the window from inside, gone once the camera is above the room
       else if (side) {
         const out = side === '+x' ? line - p.x : side === '-x' ? p.x - line : side === '+y' ? line - p.y : p.y - line;
         f = high * smooth(-.3, .4, out);
@@ -175,28 +191,32 @@ export function open({ canvas, root, reduced = false, small = false, units: unit
   }
 
   // ---------- states from the page
-  let states = {}, selected = null;
+  // idle: a faint ring says it can be chosen; hover: brighter; picked: lit, the rest of the seating steps back a little
+  let states = {}, selected = false, hintAt = 0;
   function set(next, sel = selected) {
     states = next || {}; selected = sel;
-    for (const [id, h] of Object.entries(halos)) h.want = states[id] === 'free' ? 1 : 0;
+    for (const [id, h] of Object.entries(halos)) h.want = states[id] === 'picked' ? 0 : states[id] === 'hover' ? .75 : .2;
     for (const [name, part] of Object.entries(parts)) {
       if (!name.startsWith('u:')) continue; const id = name.slice(2), s = states[id];
-      part.want.glow = s === 'free' ? .35 : s === 'picked' ? 1 : 0;
-      part.want.dim = s === 'taken' ? 1 : s === 'small' || s === 'none' ? .55 : 0;
+      part.want.glow = s === 'picked' ? 1 : s === 'hover' ? .3 : 0;
+      part.want.dim = selected && s !== 'picked' && s !== 'hover' ? .28 : 0;
     }
   }
   function focus(ids) {
     const list = ids ? [].concat(ids) : [];
     focused = list.length ? list : null; velAz = velEl = 0;
     if (introT < 1) finishIntro(), adopt();
-    if (!focused) { goHome(); lim = { el: [.32, 1.36], dist: [5.5, 22] }; return; }
+    if (!focused) { goHome(); lim = { el: [.32, 1.36], dist: [5.5, 30] }; return; }
     const c = new Vector3(); for (const id of list) c.add(halos[id]?.centre || V(4, 4, 0)); c.divideScalar(list.length);
-    const tall = list.some(id => /^(B|A|W|G|J)|V3|V12/.test(id)) ? .85 : .55;
+    const tall = list.some(id => /^(B|A|W|G|J)|V3|V12/.test(id)) ? .7 : .45;
     want.target.set(c.x, c.y, c.z + tall);
-    // stand on the room's side of the table and look toward its wall
-    const away = Math.atan2(c.y - 4.2, c.x - 3.8) + Math.PI;
-    want.az = cur.az + Math.atan2(Math.sin(away - cur.az), Math.cos(away - cur.az)); want.el = .5; want.dist = list[0][0] === 'B' || list[0] === 'A' ? 3.0 : list[0][0] === 'V' ? 4.2 : 3.4;
-    lim = { el: [.12, 1.1], dist: [1.4, 6] };
+    // stand on the room's side of the table, a little above head height, and look toward its wall:
+    // a three-quarter view that shows the seats and enough of the room around them to know where you are
+    let spread = 0; for (const id of list) spread = Math.max(spread, (halos[id]?.centre || c).distanceTo(c));
+    const away = Math.atan2(c.y - 4.6, c.x - 4.1) + Math.PI + (list[0][0] === 'B' ? -.35 : .3);
+    want.az = cur.az + Math.atan2(Math.sin(away - cur.az), Math.cos(away - cur.az)); want.el = .6;
+    want.dist = Math.max(list[0][0] === 'V' ? 5.4 : 4.6, spread * 1.5 + 2.6) * (w / h0() < .8 ? 1.25 : 1);
+    lim = { el: [.25, 1.2], dist: [2.2, 12] };
   }
 
   // ---------- input: drag turns 1:1, release keeps the spin, pinch and wheel dolly, a tap picks
@@ -242,7 +262,9 @@ export function open({ canvas, root, reduced = false, small = false, units: unit
   let inset = [0, 0], shift = [0, 0];
   function resize() {
     const r = canvas.getBoundingClientRect(); w = Math.max(1, Math.round(r.width)); h = Math.max(1, Math.round(r.height));
+    const was = camera.aspect;
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < .8 ? 62 : w / h < 1.2 ? 52 : 40; offset(); camera.updateProjectionMatrix();
+    if (info && !focused && Math.abs(was - camera.aspect) > .02) { const hm = homeFor(camera.aspect); want.dist = hm.dist; want.target.copy(hm.target); }
   }
   function offset() { if (Math.abs(shift[0]) + Math.abs(shift[1]) > .5) camera.setViewOffset(w, h, shift[0], shift[1], w, h); else camera.clearViewOffset(); camera.updateProjectionMatrix(); }
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null; ro?.observe(canvas);
@@ -270,11 +292,12 @@ export function open({ canvas, root, reduced = false, small = false, units: unit
       part.glow = mix(part.glow, part.want.glow, k); part.dim = mix(part.dim, part.want.dim, k);
       u.glow.value = part.glow; u.dim.value = part.dim; u.pulse.value = part.want.glow > .9 ? pulse : 0;
     }
-    // the free tables light up in one wave from the door once the room is seen from above
-    const wave = introT >= 1 ? 1 : smooth(.62, 1, introT);
+    // once, when the room appears: every place that can be chosen lights up in a wave from the door, then settles to a faint ring
+    const since = (now - hintAt) / 1000;
     for (const [id, hl] of Object.entries(halos)) {
-      const order = clamp((hl.centre.x + hl.centre.y) / 20);
-      hl.on = mix(hl.on, hl.want * smooth(order * .5, order * .5 + .5, wave), k); hl.sel = mix(hl.sel, focused?.includes(id) ? 1 : 0, k);
+      const order = clamp((hl.centre.x + hl.centre.y) / 20) * .7;
+      const hint = reduced ? 0 : smooth(order, order + .25, since) * (1 - smooth(order + .9, order + 1.5, since));
+      hl.on = mix(hl.on, Math.max(hl.want, hint), k); hl.sel = mix(hl.sel, focused?.includes(id) || states[id] === 'picked' ? 1 : 0, k);
       hl.mesh.material.uniforms.on.value = hl.on; hl.mesh.material.uniforms.sel.value = hl.sel; hl.mesh.visible = hl.on + hl.sel > .01;
     }
     renderer.render(scene, camera);
@@ -292,6 +315,7 @@ export function open({ canvas, root, reduced = false, small = false, units: unit
     set, focus, destroy,
     inset(x, y = 0) { inset = [x, y]; },
     skip() { if (introT < 1) { finishIntro(); adopt(); goHome(); } },
+    zoom(dir) { if (introT < 1) { finishIntro(); adopt(); } velAz = velEl = 0; want.dist = clamp(want.dist * (dir > 0 ? 1.28 : 1 / 1.28), ...lim.dist); },
     home() { focus(null); },
     // for tests: where the camera is and what it shows
     where(id) { const hl = halos[id]; if (!hl) return null; const q = toThree(hl.centre.clone().setZ(hl.centre.z + .5)).project(camera), r = canvas.getBoundingClientRect();

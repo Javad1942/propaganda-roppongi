@@ -4,6 +4,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
 BASE = 'http://127.0.0.1:48188/propaganda-roppongi/'
+SQUARE = 'https://square.link/u/VU3TXRG4'   # the bar's own Square link, for now (see DOORWAY.md)
 OUT = Path("design/doorway/after")
 OUT.mkdir(exist_ok=True,parents=True)
 AXE = Path('node_modules/axe-core/axe.min.js').resolve()
@@ -17,8 +18,10 @@ def assert_clean(page):
     assert not page.locator('form,input,textarea,[contenteditable],select').count(), 'data input'
     if page.locator('#tickets').count():
         assert '¥' not in page.locator('.print').inner_text()
+        # no prices here: the price and ticket types are shown on Square, before paying
+        assert '¥' not in page.locator('#tickets').inner_text()
         note=page.locator('.selection-title p').inner_text()
-        assert 'Example prices' in note or '料金はサンプルです' in note
+        assert 'Square' in note, note
     elif '¥' in page.locator('body').inner_text():
         # Prices republished from the venue site must carry the confirmation label.
         assert page.locator('.verify').count(), 'price without venue-confirmation label'
@@ -46,8 +49,8 @@ def matrix(browser,engine,w,h,lang):
     result={'id':f'{engine}-{w}-{lang}','axe':{},'errors':[],'checks':[]}
     TMP['runs'].append(result)
     ja=lang=='ja'
-    notice='サンプルイベントです。チケット販売はありません。' if ja else 'Sample event. No tickets are sold.'
-    entry='チケット画面のプレビュー' if ja else 'Preview ticket flow'
+    notice='サンプルイベントです。チケットはお店のSquareページで販売しています。' if ja else 'Sample event. Tickets are sold on the bar’s Square page.'
+    entry='チケット' if ja else 'Tickets'
     preview='デザインプレビュー' if ja else 'Design preview'
     ctx=browser.new_context(viewport={'width':w,'height':h},is_mobile=w<600,has_touch=w<=768,reduced_motion='no-preference')
     def intercept(route):
@@ -149,7 +152,9 @@ def matrix(browser,engine,w,h,lang):
         p.wait_for_selector('.album-slide img')
         track=p.locator('#roll-track')
         track.focus()
-        for key,index in [('ArrowRight',1),('End',6),('ArrowLeft',5),('Home',0)]:
+        last=p.locator('.album-slide').count()-1
+        assert last==10, f'{last+1} photos in the gallery, expected 11'
+        for key,index in [('ArrowRight',1),('End',last),('ArrowLeft',last-1),('Home',0)]:
             p.keyboard.press(key)
             expect(p.locator('.album-slide').nth(index)).to_have_attribute('aria-hidden','false')
         assert_clean(p)
@@ -169,22 +174,21 @@ def matrix(browser,engine,w,h,lang):
         step='studio party'
         axe(p,'party',result)
         expect(p.locator('#tickets h2')).to_have_text(entry)
-        plus=p.locator('.people').first.locator('button').last
-        plus.click()
-        expect(p.locator('.people output')).to_have_text(['2','0'])
-        p.locator('.review:not([inert])').press('Enter')
-        expect(p.locator('dialog')).to_contain_text(notice)
-        expect(p.locator('dialog')).to_contain_text('2')
-        expect(p.locator('dialog .circle:not([inert])')).to_be_focused()
-        if w==390:
-            p.screenshot(path=OUT/f'{engine}-dialog-{lang}.jpg')
-            axe(p,'review',result)
-        p.keyboard.press('Escape')
-        expect(p.locator('.review:not([inert])')).to_be_focused()
-        p.locator('.review:not([inert])').click()
-        p.locator('dialog .edit:not([inert])').click()
-        expect(p.locator('dialog')).to_have_count(0)
-        result['checks'].append('sample party, stepper, review, Escape, close, focus restoration')
+        # tickets are sold on the bar's Square link: it opens in a new tab, intercepted here, never reached
+        buy=p.locator('#tickets a[href="'+SQUARE+'"]')
+        expect(buy).to_have_count(1)
+        assert buy.get_attribute('target')=='_blank' and 'noreferrer' in (buy.get_attribute('rel') or '')
+        ctx.route(SQUARE,lambda route:route.fulfill(status=200,content_type='text/html',body='<title>Local interception</title>'))
+        with ctx.expect_page() as opened:
+            buy.click()
+        target=opened.value
+        target.wait_for_load_state()
+        assert target.url==SQUARE and target.title()=='Local interception'
+        target.close()
+        ctx.unroute(SQUARE)
+        assert p.locator('#tickets input, #tickets form').count()==0, 'no card or name fields on this site'
+        if w==390: p.screenshot(path=OUT/f'{engine}-tickets-{lang}.jpg')
+        result['checks'].append('tickets: Square link opens in a new tab, no payment fields here')
         step='history'
         settle()
         p.go_back()
@@ -278,7 +282,7 @@ def failure_tests(browser,engine):
     expect(p.locator('.album-slide').nth(1)).to_have_attribute('aria-hidden','false')
     assert_clean(p)
     p.goto(BASE+'studio/?lang=ja#party')
-    expect(p.locator('.review:not([inert])')).to_be_visible()
+    expect(p.locator('#tickets a[href="'+SQUARE+'"]')).to_be_visible()
     assert_clean(p)
     TMP[engine+' image faults']='primary, secondary, gallery and event fallback OK'
     p.unroute_all()
@@ -292,11 +296,11 @@ def failure_tests(browser,engine):
     ctx.close()
 
 with sync_playwright() as pw:
-    for route,filename,needle in [('counter','bundle.js',b'Meet me'),('studio','studio.js',b'Simulate payment')]:
+    for route,filename,needle in [('counter','bundle.js',b'Meet me'),('studio','studio.js',SQUARE.encode())]:
         request=pw.request.new_context()
         remote=request.get(BASE+route+'/'+filename).body()
         local=Path('preview',route,filename).read_bytes()
-        assert remote==local and needle in remote and b'Sample event. No tickets are sold.' in remote
+        assert remote==local and needle in remote and b'Tickets are sold on the bar\\u2019s Square page.' in remote
         TMP['bundles'][route]=hashlib.sha256(remote).hexdigest()
         request.dispose()
     for engine in sys.argv[1:] or ['chrome','webkit']:

@@ -1,0 +1,14 @@
+{
+  "about": "Links and contact details the pages read at load time. An admin can edit this file without rebuilding the site.",
+  "contact": {
+    "email": "propaganda@propaganda6.tokyo",
+    "phone": "+81334230988",
+    "phoneLabel": "03-3423-0988",
+    "line": null
+  },
+  "square": {
+    "tickets": "https://square.link/u/VU3TXRG4",
+    "deposit": "https://square.link/u/VU3TXRG4",
+    "note": "The bar's own Square link, in use until the bar has a ticketing and deposit system of its own (Javad, 18 Dec 2026). Change both links here when that arrives."
+  }
+}

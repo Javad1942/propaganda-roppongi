@@ -72,7 +72,12 @@ def grain(m, scale=(1, 18, 1), dark=.6, bump=.15):
     ramp = N.new('ShaderNodeValToRGB'); ramp.color_ramp.elements[0].color = (dark, dark, dark, 1); ramp.color_ramp.elements[1].color = (1.15, 1.1, 1.05, 1)
     L.new(nz.outputs['Fac'], ramp.inputs[0]); L.new(ramp.outputs[0], I(mix,'B')); L.new(O(mix,'Result'), b.inputs['Base Color'])
     bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = bump; bp.inputs['Distance'].default_value = .002
-    L.new(nz.outputs['Fac'], bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal']); return m
+    L.new(nz.outputs['Fac'], bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal'])
+    ao = N.new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value = .05; ao.samples = 8
+    gm = N.new('ShaderNodeMapRange'); gm.inputs['To Min'].default_value = .62; L.new(ao.outputs['AO'], gm.inputs['Value'])
+    dm = N.new('ShaderNodeMix'); dm.data_type = 'RGBA'; dm.blend_type = 'MULTIPLY'; I(dm, 'Factor').default_value = 1
+    L.new(O(mix, 'Result'), I(dm, 'A')); L.new(gm.outputs[0], I(dm, 'B')); L.new(O(dm, 'Result'), b.inputs['Base Color'])
+    return m
 
 def marked(m, file='marks.png', amount=1.):
     """Signatures over a surface: the image's alpha mixes its colour in, satin like marker ink."""
@@ -120,9 +125,18 @@ def brick_mat():
     return m
 
 def vinyl(name, color, rough=.32):
+    """Vinyl upholstery: fine leather pores, soft creases where people sit, worn shine on the high spots, dirt in the folds."""
     m = mat(name, color, rough, Coat_Weight=.35, Coat_Roughness=.2); nt, N, L, b = nodes(m)
-    nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 420; nz.inputs['Detail'].default_value = 4
-    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .08; bp.inputs['Distance'].default_value = .0005; L.new(nz.outputs['Fac'], bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal'])
+    tc = N.new('ShaderNodeTexCoord')
+    nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 420; nz.inputs['Detail'].default_value = 4; L.new(tc.outputs['Object'], nz.inputs[0])
+    cr = N.new('ShaderNodeTexVoronoi'); cr.feature = 'DISTANCE_TO_EDGE'; cr.inputs['Scale'].default_value = 9; cr.inputs['Randomness'].default_value = .9; L.new(tc.outputs['Object'], cr.inputs[0])
+    crr = N.new('ShaderNodeMapRange'); crr.inputs['From Max'].default_value = .06; L.new(cr.outputs['Distance'], crr.inputs['Value'])
+    hm = N.new('ShaderNodeMath'); hm.operation = 'MULTIPLY_ADD'; hm.inputs[1].default_value = .25; L.new(nz.outputs['Fac'], hm.inputs[0]); L.new(crr.outputs[0], hm.inputs[2])
+    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .14; bp.inputs['Distance'].default_value = .0008; L.new(hm.outputs[0], bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal'])
+    ao = N.new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value = .06; ao.samples = 8
+    dirt = N.new('ShaderNodeMix'); dirt.data_type = 'RGBA'; I(dirt, 'A').default_value = tuple(c * .55 for c in color) + (1,); I(dirt, 'B').default_value = (*color, 1)
+    L.new(ao.outputs['AO'], I(dirt, 'Factor')); L.new(O(dirt, 'Result'), b.inputs['Base Color'])
+    rr = N.new('ShaderNodeMapRange'); rr.inputs['To Min'].default_value = rough + .12; rr.inputs['To Max'].default_value = rough - .1; L.new(crr.outputs[0], rr.inputs['Value']); L.new(rr.outputs[0], b.inputs['Roughness'])
     return m
 
 M = {}
@@ -422,6 +436,39 @@ for t in PLAN['tables']:
     m = M['tabletop'] if t['id'][0] in 'WJ' else M['tablered'] if t['id'] in ('V1', 'V2') else M['tableblack'] if t['id'] == 'V3' else M['tabletop']
     table(t['id'], *t['centre'], t['diameter'], high, m, ring=t['id'][0] == 'W', z=z)
 
+# Stools as planned sit too close in places (G3/G4, the VIP tables). Spread them: every stool keeps 52 cm
+# to its neighbours, stays 18-40 cm off its table's edge, and keeps clear of the benches and walls behind it.
+OBSTACLES = [[8.19, 7.26, 8.44, 8.01], [8.19, 7.26, 9.16, 7.48], PLAN['djBooth']['speakerRect'], PLAN['dartMachines'][0]['rect'],
+             PLAN['christmasTree']['baseRect']] + [c['rect'] for c in PLAN['columns']]
+def spread_stools():
+    tabs = {t['id']: (t['centre'], t['diameter'] / 2) for t in PLAN['tables']}
+    pts = {s['id']: [*s['centre'], s.get('table')] for g in PLAN['seatGroups'] if g['zone'] not in ('Bar', 'Aquarium', 'Window', 'Window spare') for s in g['seats']}
+    keep = lambda x, y: (min(x, 7.92 if y < 7.1 else 8.9), y)     # in front of the graffiti benches (8.18 - 0.26) and the VIP side bench
+    for _ in range(400):
+        moved = 0
+        ids = list(pts)
+        for i, a in enumerate(ids):
+            for b in ids[i + 1:]:
+                ax, ay, _ = pts[a]; bx, by, _ = pts[b]; d = math.hypot(ax - bx, ay - by)
+                if d < .52:
+                    k = (.52 - d) / 2 / max(d, 1e-4); dx, dy = (ax - bx) * k, (ay - by) * k
+                    pts[a][0] += dx; pts[a][1] += dy; pts[b][0] -= dx; pts[b][1] -= dy; moved += 1
+        for sid, p_ in pts.items():
+            (tx, ty), r = tabs[p_[2]]; dx, dy = p_[0] - tx, p_[1] - ty; d = math.hypot(dx, dy)
+            want = min(max(d, r + .18), r + .40)
+            p_[0], p_[1] = tx + dx / d * want, ty + dy / d * want
+            p_[0], p_[1] = keep(p_[0], p_[1])
+            for x0, y0, x1, y1 in OBSTACLES:     # out of the DJ counter, speakers, darts, columns, tree
+                x0, y0, x1, y1 = x0 - .22, y0 - .22, x1 + .22, y1 + .22
+                if x0 < p_[0] < x1 and y0 < p_[1] < y1:
+                    exits = [(p_[0] - x0, (x0, p_[1])), (x1 - p_[0], (x1, p_[1])), (p_[1] - y0, (p_[0], y0)), (y1 - p_[1], (p_[0], y1))]
+                    p_[0], p_[1] = min(exits)[1]; moved += 1
+        if not moved: break
+    for g in PLAN['seatGroups']:
+        for s_ in g['seats']:
+            if s_['id'] in pts: s_['centre'] = [round(pts[s_['id']][0], 3), round(pts[s_['id']][1], 3)]
+spread_stools()
+
 for g in PLAN['seatGroups']:
     for s in g['seats']:
         x, y = s['centre']
@@ -454,10 +501,11 @@ def banquette(bid, p0, p1, n, seat_h, z0=0., depth=.48, back_h=.48):
     return parent
 
 # Astra's long runs are cut where one table's bench ends and the next begins, so each booking lights its own seat.
-BENCHES = [('G1N', (7.15, 6.43), (7.96, 6.43), '-y'), ('G1E', (8.18, 5.27), (8.18, 6.65), '-x'),
-           ('GE5', (8.18, .9), (8.18, 1.95), '-x'), ('GE4', (8.18, 1.95), (8.18, 3.15), '-x'), ('GE3', (8.18, 3.15), (8.18, 4.42), '-x'),
-           ('V1L', (7.27, 10.01), (7.27, 11.21), '+x'), ('V1B', (7.05, 11.43), (9.6, 11.43), '-y'), ('V1R', (9.38, 10.01), (9.38, 11.21), '-x'),
-           ('VE2', (9.38, 8.95), (9.38, 10.01), '-x'), ('VE3', (9.38, 8.28), (9.38, 8.95), '-x')]
+# Runs that meet at a corner or end to end stop a centimetre short of each other, so no two cushions share space.
+BENCHES = [('G1N', (7.15, 6.43), (7.93, 6.43), '-y'), ('G1E', (8.18, 5.28), (8.18, 6.65), '-x'),
+           ('GE5', (8.18, .9), (8.18, 1.945), '-x'), ('GE4', (8.18, 1.955), (8.18, 3.145), '-x'), ('GE3', (8.18, 3.155), (8.18, 4.41), '-x'),
+           ('V1L', (7.27, 10.03), (7.27, 11.18), '+x'), ('V1B', (7.05, 11.43), (9.6, 11.43), '-y'), ('V1R', (9.38, 10.03), (9.38, 11.18), '-x'),
+           ('VE2', (9.38, 8.955), (9.38, 9.99), '-x'), ('VE3', (9.38, 8.28), (9.38, 8.945), '-x')]
 for bid, p0, p1, n in BENCHES:
     low = bid.startswith('V1'); banquette(bid, p0, p1, n, .46 if low else .62, .22 if low else 0, back_h=.44 if low else .4)
 
@@ -569,7 +617,20 @@ AQ = PLAN['aquarium']; x0, y0, x1, y1 = AQ['ledgeRect']
 box('ledge', (x0, y0, 0), (x1, y1, 1.0), M['woodmarks'], 'decor', uv=(4, 1, 0)); box('ledge top', (x0, y0 - .02, 1.0), (x1 + .05, y1 + .02, 1.04), M['top'], 'decor', bevel=.006)
 x0, y0, x1, y1 = AQ['tankRect']
 box('tank', (x0, y0, 1.04), (x1, y1, 1.04 + AQ['tankHeight']), M['glass'], 'decor')
-box('tank water', (x0 + .01, y0 + .01, 1.06), (x1 - .01, y1 - .01, 1.4), emit('aquarium', (.9, .55, .15), 3.), 'decor')
+water = box('tank water', (x0 + .01, y0 + .01, 1.06), (x1 - .01, y1 - .01, 1.4), textured('aquarium water', 'aquarium.png', .25, emission=1.25), 'decor')
+def tank_uv(ob, a, b):
+    """The long faces take the left three quarters of the painting, the ends the right quarter, the top a strip of light."""
+    me = ob.data; uv = me.uv_layers.new(name='uv') if not me.uv_layers else me.uv_layers[0]
+    for p in me.polygons:
+        n = p.normal; ax = max(range(3), key=lambda i: abs(n[i]))
+        for li in p.loop_indices:
+            v = me.vertices[me.loops[li].vertex_index].co
+            h = (v.z - a[2]) / (b[2] - a[2])
+            if ax == 0: u = (v.y - a[1]) / (b[1] - a[1]) * .75; u = .75 - u if n[0] < 0 else u
+            elif ax == 1: u = .75 + (v.x - a[0]) / (b[0] - a[0]) * .25
+            else: u, h = .2 + (v.y - a[1]) / (b[1] - a[1]) * .3, .995
+            uv.data[li].uv = (u, h)
+tank_uv(water, (x0 + .01, y0 + .01, 1.06), (x1 - .01, y1 - .01, 1.4))
 box('tank gravel', (x0 + .01, y0 + .01, 1.045), (x1 - .01, y1 - .01, 1.075), mat('gravel', (.45, .35, .2), .9), 'decor')
 
 FONT = 'C:/Windows/Fonts/'

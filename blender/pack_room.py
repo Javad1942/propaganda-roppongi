@@ -7,7 +7,9 @@ for name in ('shell', 'fix'):
     im = Image.open(WEB / f'{name}.png').convert('RGB')
     for size in (4096, 2048):
         im.resize((size, size), Image.LANCZOS).save(OUT / f'{name}-{size}.webp', quality=88 if size == 4096 else 86, method=6)
-Image.open(WEB / 'seat.png').convert('RGB').resize((2048, 2048), Image.LANCZOS).save(OUT / 'seat-2048.webp', quality=88, method=6)
+seat = Image.open(WEB / 'seat.png').convert('RGB')
+for size in (4096, 2048):
+    seat.resize((size, size), Image.LANCZOS).save(OUT / f'seat-{size}.webp', quality=88 if size == 4096 else 86, method=6)
 Image.open(WEB / 'bottles.png').convert('RGB').save(OUT / 'bottles.webp', quality=86, method=6)
 # the street through the glass: the same picture Cycles saw, a little dimmer than the raw paint
 st = Image.open('design/room/tex/city.png').convert('RGB'); ImageEnhance.Brightness(st).enhance(.85).resize((1024, 512), Image.LANCZOS).save(OUT / 'street.webp', quality=80)

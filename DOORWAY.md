@@ -236,3 +236,45 @@ Rebuild (about 15 minutes on the RTX 4060 laptop, longer while another job holds
 Download: 3.6 MB geometry, 2.3 MB textures on desktop (1.2 MB on phones), 0.5 MB script. Without WebGL or with data saver the page shows the Cycles poster and the list still works. Reduced motion: no flight, no spinning dots, no throw. A slow machine steps its resolution down rather than giving up.
 
 Evidence: `qa/tables.py`, Chrome and WebKit, four sizes, both languages, reduced motion and no WebGL. Not done: a physical phone, real availability, real measurements.
+
+## The bell, Shot of the Day, Shot Kings, sport, Square • 18 Dec 2026 (Claude)
+
+Asked by Javad in one long message with Meysam's requests. Decisions he made (18 Dec):
+
+- **Tables: "Request any table".** No availability is shown any more, sample or otherwise. The guest picks any of the 11 places (or "No preference"), reviews, and sends a prefilled email; the bar's reply confirms it. Three steps on the page: night and guests, table, review and send. A group larger than the table's estimated seats is warned, not refused.
+- **Square.** The bar has no ticketing or deposit system, so it made a Square payment link. Javad: use it for now, fix it later. The same link serves event tickets and the table or party deposit, in `preview/assets/data/site.json`; change it there when the bar has its own system. The site never sees a card or a name.
+- **Contact.** Email (prefilled), phone, and LINE. The LINE ID is unknown: `contact.line` in `site.json` is `null` and the LINE button is hidden until Javad gets the ID from the bar. Never invent one.
+- **Parties.** Prices are gone from the party pages; guests send a prefilled email or call.
+- **The bell.** One big bell at the end of the Tonight lantern string.
+
+What was added:
+
+| Piece | Where |
+| --- | --- |
+| The hand bell: aged brass, mahogany handle, iron clapper, "SHAKE IT!.." in paint marker. Drag swings it 1:1, a tap or Enter rings it; a ring raises a shot under every lantern and flares the 3D lanterns. Sound is off until the guest turns it on | `blender/bell.py`, `bell_paint.py`, `pack_bell.py` → `preview/assets/bell/`; `bell.jsx` |
+| Shot of the Day on the home page: a heavy shot glass on the bar, lanterns out of focus behind it. The drink changes daily, so it is not rendered: the page pours it in WebGL from Cycles passes that hold the light (black/white opaque, black/clear spirit, drink height front and back), layer by layer, in any colours. CPU fallback without WebGL | `blender/shot_of_day.py`, `pack_shot.py` → `preview/assets/shot/`; `shot.js`, `special.jsx` |
+| Shot Kings: this month, this year, all time with each year's champion | `kings.jsx`, `blender/crown.py` |
+| Sport on the big screens (U-NEXT, DAZN) in the Tonight calendar: a mark on days with a match, the matches for the night, and the week ahead | `tonight.jsx`, `preview/assets/data/sports.json` |
+| Five new photos from the bar's Telegram group in the gallery (11 photos now) | `preview/assets/night-*.jpg`, `counter.jsx` |
+| Room: aquarium texture, 4096 seat atlas, the picked table keeps its ring when the camera pulls back | `blender/aquarium_tex.py`, `room3d.js` |
+
+**Editable without a rebuild.** `preview/assets/data/*.json` are read by the pages at load time (`data.js`), and each file says in its `about` field what goes where: `shot-of-the-day.json` (name, layers top to bottom with colour, share and clarity, price, `date`; `sample: true` shows it every night with a "sample" note, otherwise only on its date), `kings.json`, `sports.json`, `site.json`. An admin screen can write these files later. A Shot of the Day with a broken colour or no layers is not shown at all.
+
+Rebuild the Blender pieces (GPU, a few minutes each):
+
+    D:/blender/blender.exe -b --factory-startup -P blender/shot_of_day.py -- --spp 512 --w 1600
+    python -B blender/pack_shot.py
+    python blender/bell_paint.py
+    D:/blender/blender.exe -b --factory-startup -P blender/bell.py -- --spp 768 --h 1536
+    python -B blender/pack_bell.py
+    npm run build
+
+The scenes are built at 10× scale: Blender's depth of field takes units as metres, so f/9 is written `.9`.
+
+Tests changed. The ticket checkout rehearsal is gone, so `qa/party.py` and `qa/record_party.py` were removed. `qa/check.py` now checks the Square link (opens in a new tab, intercepted locally, no input fields on the site) and the 11-photo gallery. `qa/tables.py` follows the new request flow. `qa/features.py` is new: the bell (tap and keyboard), Shot of the Day (layers, pour, hidden for another date or broken data), sport, the three Kings boards and the party contact (no prices, no LINE link).
+
+Found and fixed while testing: the bell and the Kings board called `IntersectionObserver` without checking for it, and in a browser without it React took down the whole page (the gate's "observer absent" test caught it). The small genre label on the event photo fell to 3.9:1 contrast once the ticket column got shorter; it has a dark halo now.
+
+Evidence (18 Dec 2026), Chrome and WebKit, EN and JA: `qa/check.py` 16 runs, 0 failures, plus the image-fault and no-observer tests; `qa/tables.py` 18 runs at 320/390/768/1440 plus reduced motion, and the no-WebGL poster, 0 failures; `qa/features.py` 16 runs, 0 failures; `qa/house.py` 16 runs, 0 failures; `qa/contrast.py` 560 regions in 56 states, 0 flagged; `qa/touch.py` and `qa/clock.py` pass. Not done: a physical phone, a native Japanese copy review, real Square checkout (the link is only opened against a local stand-in).
+
+Waiting on the bar: the LINE ID; real table sizes and seat counts; the 2021 Shot King (missing from the board photos); a proper ticket and deposit system to replace the Square link.

@@ -15,11 +15,26 @@ for kind in ('OPTIX', 'CUDA'):
         S.cycles.device = 'GPU'; break
     except Exception as e: print(kind, e)
 # the page's resting view (room3d.js HOME), in Blender's axes
-target = Vector((4.75, 5.6, .3)); az = math.atan2(-9.5, -6.35); el = .9; dist = 13.2
-cam_p = target + dist * Vector((math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el)))
+# homeFor(aspect) for a wide screen: the closest distance that keeps every corner of the room inside 92% of the frame
+from bpy_extras.object_utils import world_to_camera_view
+target = Vector((4.9, 5.1, .2)); az = -2.66; el = .96
+OUTLINE = [(0, 0), (8.4, 0), (8.4, 6.65), (9.6, 6.8), (9.6, 11.65), (7.05, 11.65), (7.05, 8.1), (0, 8.1)]
+CORNERS = [Vector((x, y, z)) for x, y in OUTLINE for z in (0, 1.1)]
 cd = bpy.data.cameras.new('poster'); cd.sensor_fit = 'VERTICAL'; cd.angle_y = math.radians(40); cd.clip_start = .1; cd.clip_end = 60
-cam = bpy.data.objects.new('poster', cd); S.collection.objects.link(cam); cam.location = cam_p
-cam.rotation_euler = (target - cam_p).to_track_quat('-Z', 'Y').to_euler(); S.camera = cam
+cam = bpy.data.objects.new('poster', cd); S.collection.objects.link(cam); S.camera = cam
+S.render.resolution_x = int(arg('--w', '2400')); S.render.resolution_y = int(arg('--h', '1350')); S.render.resolution_percentage = 100
+def place(d):
+    cam.location = target + d * Vector((math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el)))
+    cam.rotation_euler = (target - cam.location).to_track_quat('-Z', 'Y').to_euler(); bpy.context.view_layer.update()
+def fits(d):
+    place(d)
+    return all(abs(q.x * 2 - 1) < .92 and abs(q.y * 2 - 1) < .92 and q.z > 0 for q in (world_to_camera_view(S, cam, c) for c in CORNERS))
+lo, hi = 4, 40
+for _ in range(20):
+    mid = (lo + hi) / 2
+    if fits(mid): hi = mid
+    else: lo = mid
+place(hi); cam_p = cam.location.copy(); print('POSTER dist', round(hi, 3))
 # walls between the camera and the room step aside, with whatever hangs on them, as on the page
 segs = {}
 for o in bpy.data.objects:

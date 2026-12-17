@@ -11,7 +11,7 @@
     "three": "^0.187.0"
   },
   "scripts": {
-    "build": "esbuild counter.jsx --bundle --minify --external:./scene.js --outfile=preview/counter/bundle.js && esbuild scene.js --bundle --minify --format=esm --outfile=preview/counter/scene.js && esbuild studio.jsx --bundle --minify --outfile=preview/studio/studio.js && esbuild house.jsx --bundle --minify --external:./room3d.js --outfile=preview/house/house.js && esbuild room3d.js --bundle --minify --format=esm --outfile=preview/house/room3d.js"
+    "build": "esbuild counter.jsx --bundle --minify --external:./scene.js --external:./shot.js --outfile=preview/counter/bundle.js && esbuild scene.js --bundle --minify --format=esm --outfile=preview/counter/scene.js && esbuild shot.js --bundle --minify --format=esm --outfile=preview/counter/shot.js && esbuild studio.jsx --bundle --minify --outfile=preview/studio/studio.js && esbuild house.jsx --bundle --minify --external:./room3d.js --outfile=preview/house/house.js && esbuild room3d.js --bundle --minify --format=esm --outfile=preview/house/room3d.js"
   },
   "devDependencies": {
     "axe-core": "4.14.1"
