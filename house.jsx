@@ -5,6 +5,8 @@ import { Glass, Pill, Round } from './ui';
 import { Access, Footer, Header, Photo, Verify, asset, useVenue } from './venue';
 import { kings, party } from './house-data';
 import MenuPage from './menu';
+import TablesPage from './tables';
+import { Stepper } from './stepper';
 
 const yen = n => '¥' + n.toLocaleString('en-US');
 const email = 'propaganda@propaganda6.tokyo';
@@ -22,20 +24,6 @@ function PageHead({v, kicker, title, lede, children, className = ''}) {
 }
 
 /* ---------- Private parties ---------- */
-
-function Stepper({label, value, set, min, max, unit, v}) {
-  const {t} = v;
-  return <div className="stepper" role="group" aria-label={label}>
-    <span className="stepper-label">{label}</span>
-    <div className="stepper-row">
-      <Round disabled={value <= min} onClick={() => set(value - 1)}
-        aria-label={t('Fewer: ','減らす：') + label}><Minus/></Round>
-      <output aria-live="polite">{value}<small>{unit}</small></output>
-      <Round disabled={value >= max} onClick={() => set(value + 1)}
-        aria-label={t('More: ','増やす：') + label}><Plus/></Round>
-    </div>
-  </div>;
-}
 
 function PartiesPage({v}) {
   const {t,ja} = v;
@@ -161,7 +149,7 @@ function RankingPage({v}) {
   </>;
 }
 
-const pages = {menu: MenuPage, parties: PartiesPage, ranking: RankingPage};
+const pages = {menu: MenuPage, parties: PartiesPage, ranking: RankingPage, tables: TablesPage};
 const page = pages[document.body.dataset.page] ? document.body.dataset.page : 'menu';
 
 function App() {

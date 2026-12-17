@@ -10,4 +10,5 @@ preview/*
 !preview/menu/
 !preview/parties/
 !preview/ranking/
+!preview/tables/
 preview/studio/*.png

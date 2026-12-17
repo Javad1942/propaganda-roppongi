@@ -206,3 +206,33 @@ Rebuild (about 12 minutes on an RTX 4060 laptop):
 Every glass is a link (`menu/#whisky`, `#table`, `#shisha`), so keyboards, new tabs and links from other pages work. Phones drag the counter; it stops on a glass. Reduced motion: no stream or movement, the drink is simply there. Without WebGL, with data saver or on a machine too slow to draw it (timed before it is shown): the same picture as a still with the chosen glass bright.
 
 Evidence: `qa/check.py` 16 runs, `qa/house.py` 16 runs and `qa/party.py` 16 runs with 64 axe scans, Chrome and WebKit, 0 failures; `qa/contrast.py` now covers the menu, 554 regions, 0 flagged; `qa/touch.py` and `qa/clock.py` pass. Frame times while pouring, on a 50 Hz display: median 20 ms and p95 20 ms on desktop; on a phone viewport with a 4x slower CPU median 20 ms, p95 40 ms. Layout shift 0. Not done: a physical phone, a native Japanese copy review.
+
+## Tables: the bar in 3D • 17 Dec 2026 (Claude)
+
+Asked by Javad: a Blender model of the room, so a guest can see which places are free before asking for one, with an animation worth watching. A new page, `tables/`, in the nav after Menu.
+
+How the room was worked out: Meysam's 20 photos (`design/room/photos/`) went to OpenAI's gpt-6.3-astra in Codex (read-only), which returned a measured floor plan (`design/room/plan.json`, `astra-plan.out.md`). Checked by hand against the VIP, bar and graffiti-wall photos. Sizes and seat counts are estimates until Meysam measures: the page says so.
+
+What the page does: the camera flies in through the window from the street, crosses the room past the bar and rises above it while the free tables light up in one wave from the door. Walls and the ceiling between the camera and the room dissolve. Drag turns the room 1:1 and keeps the spin on release, wheel or pinch dollies, a tap on a lit table flies down to its seats and opens a panel with "Ask for this table": a prefilled email (night, time, guests, table), nothing sent from the page. Bar seats for two or three are picked side by side. A list of every table below the room does the same for keyboards and screen readers.
+
+Availability is a **sample**: the same for everyone on the same night and hour, busier late and at the weekend. The bar has no table booking yet.
+
+| Piece | File |
+| --- | --- |
+| The room in Blender (about 1,000 objects, invented text on every board, sign and bottle) | `blender/room_tex.py`, `blender/room.py` → `design/room/room.blend` |
+| Cycles light baked into three atlases (4096, 256 samples, denoised, AgX), bottle wall as a card | `blender/room_web.py` |
+| WebP at 4096 and 2048, the poster | `blender/pack_room.py`, `blender/room_poster.py` |
+| The viewer (three.js, unlit baked surfaces, mirror-ball dots and halos in the shader) | `room3d.js` |
+| The page | `tables.jsx`, styles at the end of `preview/house/house.css` |
+
+Rebuild (about 15 minutes on the RTX 4060 laptop, longer while another job holds the GPU):
+
+    D:/blender/blender.exe -b --factory-startup -P blender/room.py
+    D:/blender/blender.exe -b --factory-startup design/room/room.blend -P blender/room_web.py -- --res 4096 --seatres 2048 --spp 256 --exposure 1.55
+    D:/blender/blender.exe -b --factory-startup design/room/room.blend -P blender/room_poster.py
+    python blender/pack_room.py
+    npm run build
+
+Download: 3.6 MB geometry, 2.3 MB textures on desktop (1.2 MB on phones), 0.5 MB script. Without WebGL or with data saver the page shows the Cycles poster and the list still works. Reduced motion: no flight, no spinning dots, no throw. A slow machine steps its resolution down rather than giving up.
+
+Evidence: `qa/tables.py`, Chrome and WebKit, four sizes, both languages, reduced motion and no WebGL. Not done: a physical phone, real availability, real measurements.

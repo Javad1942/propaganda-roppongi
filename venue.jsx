@@ -132,6 +132,7 @@ export function Header({v}) {
     ['#access', t('Find us','アクセス')]
   ] : [
     [page === 'menu' ? '#content' : link('menu'), t('Menu','メニュー'), 'menu'],
+    [page === 'tables' ? '#content' : link('tables'), t('Tables','お席'), 'tables'],
     [page === 'parties' ? '#content' : link('parties'), t('Private parties','貸切パーティー'), 'parties'],
     [page === 'ranking' ? '#content' : link('ranking'), t('Shot Kings','ショットキング'), 'ranking'],
     ['#visit', t('Find us','アクセス')]

@@ -6,7 +6,7 @@ from urllib.parse import urlsplit, unquote
 
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = "/propaganda-roppongi/"
-ROUTES = ('assets','counter','studio','house','menu','parties','ranking')
+ROUTES = ('assets','counter','studio','house','menu','parties','ranking','tables')
 
 class Preview(SimpleHTTPRequestHandler):
     def translate_path(self, path):
